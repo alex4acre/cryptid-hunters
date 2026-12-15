@@ -47,6 +47,7 @@ namespace Minigames {
         else music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
         pause(900)
         drawEncounter()     // clear the banner (does nothing outside an encounter)
+        settleInput()
     }
 
     // ------------------------------------------------------------ timing bar

@@ -61,8 +61,30 @@ function hideOverlay() {
     overlayVisible = false
 }
 
+// In some MakeCode versions the A press that closes a dialog is also delivered
+// to our own A handler, which would start another action straight away. So
+// after every dialog or minigame we wait for the buttons to be let go and then
+// ignore A/B for a moment.
+let inputBlockedUntil = 0
+
+function settleInput() {
+    pauseUntil(() => !controller.A.isPressed() && !controller.B.isPressed())
+    inputBlockedUntil = game.runtime() + 250
+}
+
+function inputBlocked(): boolean {
+    return game.runtime() < inputBlockedUntil
+}
+
+function showText(text: string, layout: DialogLayout) {
+    // a button still held from the last action must not close this instantly
+    pauseUntil(() => !controller.A.isPressed() && !controller.B.isPressed())
+    game.showLongText(text, layout)
+    settleInput()
+}
+
 function say(text: string) {
-    game.showLongText(text, DialogLayout.Bottom)
+    showText(text, DialogLayout.Bottom)
 }
 
 function freezePlayer() {
@@ -629,7 +651,7 @@ function openJournal() {
 
 function readEntry(c: Cryptid) {
     if (!c.seen) {
-        if (c.rumor != "") game.showLongText("???\n \nRUMOR: " + c.rumor + "\n \nYou haven't found it yet.", DialogLayout.Full)
+        if (c.rumor != "") showText("???\n \nRUMOR: " + c.rumor + "\n \nYou haven't found it yet.", DialogLayout.Full)
         else say("??? - You haven't found this cryptid yet. Talk to people and look for tracks.")
         return
     }
@@ -649,7 +671,7 @@ function readEntry(c: Cryptid) {
         t += "\n \nTake a clear PHOTO to unlock the full entry."
     }
     t += "\n \nPhotos " + c.photos + "  Trapped " + c.trapped + "  Hunted " + c.hunted
-    game.showLongText(t, DialogLayout.Full)
+    showText(t, DialogLayout.Full)
 }
 
 // ---------------------------------------------------------------- controls
@@ -676,6 +698,7 @@ controller.left.onEvent(ControllerButtonEvent.Pressed, function () { moveCursor(
 controller.right.onEvent(ControllerButtonEvent.Pressed, function () { moveCursor(1, 0) })
 
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (inputBlocked()) return
     if (state == ST_EXPLORE) {
         const w = nearbyWitness()
         if (w) {
@@ -698,6 +721,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
 })
 
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
+    if (inputBlocked()) return
     if (state == ST_EXPLORE) {
         openJournal()
     } else if (state == ST_JOURNAL) {
@@ -710,5 +734,5 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
 
 // ---------------------------------------------------------------- start
 hideOverlay()
-game.showLongText("CRYPTID HUNTERS\n \nThe forests of the Pacific Northwest hide things nobody can explain. Find them, photograph them, trap them.\n \nArrows: move\nA: talk / choose\nB: Field Journal\n \nTalk to people with a ! to hear rumors, then look for tracks in the deep forest, brush and rocky ridges.", DialogLayout.Full)
+showText("CRYPTID HUNTERS\n \nThe forests of the Pacific Northwest hide things nobody can explain. Find them, photograph them, trap them.\n \nArrows: move\nA: talk / choose\nB: Field Journal\n \nTalk to people with a ! to hear rumors, then look for tracks in the deep forest, brush and rocky ridges.", DialogLayout.Full)
 resumeExplore()
