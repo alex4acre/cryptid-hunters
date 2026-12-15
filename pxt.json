@@ -1,0 +1,18 @@
+{
+    "name": "Cryptid Hunters",
+    "description": "Track, photograph and trap legendary cryptids. Prototype: Pacific Northwest forest.",
+    "dependencies": {
+        "device": "*"
+    },
+    "files": [
+        "map.ts",
+        "art.ts",
+        "data.ts",
+        "main.ts",
+        "README.md"
+    ],
+    "preferredEditor": "tsprj",
+    "supportedTargets": [
+        "arcade"
+    ]
+}
