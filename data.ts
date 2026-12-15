@@ -8,7 +8,7 @@
 
 // What happens when a cryptid's special ability goes off in an encounter.
 const ABILITY_RETREAT = 0   // backs away: you end up farther from it
-const ABILITY_FEAR = 1      // scares you: -2 on your next roll
+const ABILITY_FEAR = 1      // scares you: your next try is harder (shaky hands)
 const ABILITY_GUST = 2      // knocks you all the way back to FAR
 
 class Cryptid {
@@ -38,6 +38,7 @@ class Cryptid {
 
     // Field Journal progress
     seen: boolean
+    rumor: string           // what a witness told you, "" if nothing yet
     photographed: boolean
     weaknessKnown: boolean
     photos: number
@@ -57,6 +58,7 @@ class Cryptid {
             this.iconSilhouette.replace(c, 15)
         }
         this.seen = false
+        this.rumor = ""
         this.photographed = false
         this.weaknessKnown = false
         this.photos = 0
@@ -90,7 +92,75 @@ class Gear {
     }
 }
 
+// A person on the map who has seen something.
+class Witness {
+    name: string
+    art: Image
+    col: number
+    row: number
+    cryptidId: string       // which cryptid their rumor is about ("" = none)
+    rumor: string           // what they say the first time
+    note: string            // what goes in the Field Journal
+    quest: string           // what they ask for
+    rewardGear: string      // gear id they give for a photo ("" = none)
+    thanks: string
+    idle: string            // what they say after that
+    talked: boolean
+    rewarded: boolean
+    sprite: Sprite
+
+    constructor(name: string, art: Image, col: number, row: number) {
+        this.name = name
+        this.art = art
+        this.col = col
+        this.row = row
+        this.cryptidId = ""
+        this.rewardGear = ""
+        this.quest = ""
+        this.thanks = ""
+        this.note = ""
+        this.talked = false
+        this.rewarded = false
+    }
+}
+
 namespace Data {
+    export function witnesses(): Witness[] {
+        const camper = new Witness("DALE the camper", Art.CAMPER, 22, 12)
+        camper.cryptidId = "CR001"
+        camper.rumor = "I saw something really odd last night. Looked like a bear, but way bigger... and it was walking on two legs! Out in the deep woods to the west."
+        camper.note = "Dale saw a huge two-legged 'bear' in the deep woods to the west."
+        camper.quest = "Get me a photo of it and I'll give you my spare Food Lure. It ate all my trail mix, I swear."
+        camper.rewardGear = "lure"
+        camper.thanks = "That's it! That's the thing! Here, take my Food Lure. Big hungry things can't resist it."
+        camper.idle = "I'm not sleeping out here tonight. No way."
+
+        const fisher = new Witness("OLD PETE the fisherman", Art.FISHERMAN, 25, 16)
+        fisher.cryptidId = "CR011"
+        fisher.rumor = "A huge shadow passed right over my boat. Wings like a small airplane! It came down off the rocky ridge up north."
+        fisher.note = "Pete saw a giant winged shadow coming off the rocky ridge to the north."
+        fisher.quest = "Show me a photo and you can have my Signal Mirror. Big birds hate the glare."
+        fisher.rewardGear = "mirror"
+        fisher.thanks = "Well I'll be... a real Thunderbird! Here's that Signal Mirror. Flash it at the sky."
+        fisher.idle = "Fish aren't biting. Everything in this lake is hiding from something."
+
+        const kid = new Witness("MAYA", Art.KID, 23, 24)
+        kid.cryptidId = "CR009"
+        kid.rumor = "There's a dog in the tall brush that stands up like a person! Its eyes glow red. Mom says I'm making it up."
+        kid.note = "Maya saw a dog standing like a person in the tall brush. Red glowing eyes."
+        kid.quest = "If you see it, take a picture so Mom believes me! I'll give you a Flare. Dad says bright light scares animals."
+        kid.rewardGear = "flare"
+        kid.thanks = "I KNEW it! I'm showing Mom right now! Here, take the Flare like I promised."
+        kid.idle = "I'm staying on the path from now on."
+
+        const ranger = new Witness("RANGER KIM", Art.RANGER, 21, 24)
+        ranger.rumor = "Strange reports all over the park lately. Talk to the visitors. They've seen more than they let on."
+        ranger.idle = "Get close before you snap a photo. And if you learn what a creature hates, use it!"
+
+        return [camper, fisher, kid, ranger]
+    }
+
+
     export function cryptids(): Cryptid[] {
         const bigfoot = new Cryptid("CR001", "Bigfoot", "Wild Man of the Woods", Art.BIGFOOT, Art.BIGFOOT_ICON)
         bigfoot.setStats("Rare", 5, 7, 6, 8, 8, 12)
@@ -98,7 +168,7 @@ namespace Data {
         bigfoot.habitat = Tiles.FOREST
         bigfoot.habitatName = "Deep forest"
         bigfoot.abilityName = "Vanishing Act"
-        bigfoot.abilityText = "Slips silently between the trees and puts distance between you."
+        bigfoot.abilityText = "It slips between the trees, farther away."
         bigfoot.abilityKind = ABILITY_RETREAT
         bigfoot.weakness = "lure"
         bigfoot.notes = "A huge, shy forest giant. Leaves enormous bare footprints and is gone before you can raise a camera."
@@ -110,7 +180,7 @@ namespace Data {
         dogman.habitat = Tiles.BRUSH
         dogman.habitatName = "Brush and forest edge"
         dogman.abilityName = "Bone-Chilling Howl"
-        dogman.abilityText = "A howl so eerie your hands shake. Your next roll gets -2."
+        dogman.abilityText = "Your hands shake. Your next try is harder."
         dogman.abilityKind = ABILITY_FEAR
         dogman.weakness = "flare"
         dogman.notes = "An upright, wolf-like creature with glowing eyes. Hates bright light."
@@ -122,7 +192,7 @@ namespace Data {
         thunderbird.habitat = Tiles.RIDGE
         thunderbird.habitatName = "Rocky ridges"
         thunderbird.abilityName = "Wing Gust"
-        thunderbird.abilityText = "One beat of its giant wings blasts you all the way back."
+        thunderbird.abilityText = "Its giant wings blast you all the way back."
         thunderbird.abilityKind = ABILITY_GUST
         thunderbird.weakness = "mirror"
         thunderbird.notes = "A giant bird soaring over remote land. Its wingbeats sound like rolling thunder."

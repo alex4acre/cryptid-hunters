@@ -9,6 +9,7 @@
         "map.ts",
         "art.ts",
         "data.ts",
+        "minigames.ts",
         "main.ts",
         "README.md",
         "assets.json"

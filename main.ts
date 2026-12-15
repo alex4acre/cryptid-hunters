@@ -1,13 +1,15 @@
 // Cryptid Hunters - prototype: Pacific Northwest forest.
 //
-// Explore with the arrow keys. Walking through deep forest, brush or rocky
-// ridges can turn up tracks; follow them to find a cryptid. In an encounter,
-// choose PHOTO, TRAP, HUNT, GEAR, SNEAK or LEAVE before it gets too alert and
-// escapes. B opens the Field Journal. The ranger station restocks your gear.
+// Explore with the arrow keys and talk to people with A: their rumors point you
+// to cryptids. Walking through deep forest, brush or rocky ridges can turn up
+// tracks; follow them to find a cryptid. In an encounter, choose PHOTO, TRAP,
+// HUNT, GEAR, SNEAK or LEAVE; each action is a short skill minigame (see
+// minigames.ts). B opens the Field Journal. The ranger station restocks gear.
 
 namespace SpriteKind {
     export const Sign = SpriteKind.create()
     export const Overlay = SpriteKind.create()
+    export const Witness = SpriteKind.create()
 }
 
 const ST_BUSY = 0
@@ -29,6 +31,7 @@ let clout = 0
 let traps = MAX_TRAPS
 const cryptids = Data.cryptids()
 const gear = Data.gear()
+const witnesses = Data.witnesses()
 
 // ---------------------------------------------------------------- world setup
 tiles.setCurrentTilemap(Maps.pnwForest())
@@ -40,7 +43,7 @@ scene.cameraFollowSprite(player)
 info.setScore(0)
 
 // A full-screen image drawn on top of everything, used for the encounter
-// screen, the dice and the Field Journal.
+// screen, the minigames and the Field Journal.
 const overlay = sprites.create(image.create(160, 120), SpriteKind.Overlay)
 overlay.setFlag(SpriteFlag.RelativeToCamera, true)
 overlay.setFlag(SpriteFlag.Ghost, true)
@@ -79,47 +82,12 @@ function sfx(good: boolean) {
     else music.play(music.melodyPlayable(music.thump), music.PlaybackMode.InBackground)
 }
 
-// ---------------------------------------------------------------- dice
-function drawDice(label: string, die: number, bonus: number, target: number, done: boolean, ok: boolean) {
-    const img = overlay.image
-    img.fillRect(30, 30, 100, 52, 1)
-    img.drawRect(30, 30, 100, 52, 15)
-    img.drawRect(31, 31, 98, 50, 15)
-    img.print(label + " - need " + target + "+", 36, 35, 15, image.font5)
-    // the d10
-    img.fillRect(36, 44, 30, 26, done ? (ok ? 7 : 2) : 5)
-    img.drawRect(36, 44, 30, 26, 15)
-    const big = image.doubledFont(image.font8)
-    const dieText = "" + die
-    img.print(dieText, 36 + Math.idiv(30 - dieText.length * big.charWidth, 2), 49, 15, big)
-    let sum = "d10"
-    if (bonus > 0) sum = sum + " +" + bonus
-    if (bonus < 0) sum = sum + " " + bonus
-    img.print(sum, 72, 46, 15, image.font5)
-    if (done) {
-        img.print("= " + (die + bonus), 72, 55, 15, image.font8)
-        img.print(ok ? "SUCCESS!" : "MISS", 72, 68, ok ? 7 : 2, image.font8)
-    }
-}
-
-// Rolls a d10 + bonus against a target, showing the roll on screen.
-function rollCheck(label: string, target: number, bonus: number): boolean {
-    const wasVisible = overlayVisible
-    if (!wasVisible) {
-        overlay.image.fill(0)
-        showOverlay()
-    }
-    for (let i = 0; i < 10; i++) {
-        drawDice(label, randint(1, 10), bonus, target, false, false)
-        music.play(music.tonePlayable(400 + i * 40, 20), music.PlaybackMode.InBackground)
-        pause(70)
-    }
-    const die = randint(1, 10)
-    const ok = die + bonus >= target
-    drawDice(label, die, bonus, target, true, ok)
-    sfx(ok)
-    pause(1000)
-    if (!wasVisible) hideOverlay()
+// Runs a minigame from the map (no encounter screen showing yet).
+function spotCheck(habitat: Image, target: number, bonus: number): boolean {
+    overlay.image.fill(0)
+    showOverlay()
+    const ok = Minigames.spot(habitat, target, bonus)
+    hideOverlay()
     return ok
 }
 
@@ -176,7 +144,9 @@ function spawnSign(): boolean {
 function startTrail(habitat: Image) {
     trailHabitat = habitat
     trailSteps = 0
-    trailCryptid = Math.percentChance(30) ? null : pickCryptid(habitat)
+    // a rumor about a cryptid here makes a real sighting more likely
+    const rumored = rumorIn(habitat)
+    trailCryptid = Math.percentChance(rumored ? 15 : 30) ? null : pickCryptid(habitat)
     if (spawnSign()) player.sayText("Tracks!", 1200, true)
 }
 
@@ -214,7 +184,7 @@ function followTrail() {
     const c = trailCryptid
     say(c ? c.clue : "Fresh tracks in the dirt...")
     const target = c ? c.spot : 3
-    if (rollCheck("SPOT", target, trailSteps - 1)) {
+    if (spotCheck(trailHabitat, target, (trailSteps - 1) * 2)) {
         if (c) {
             startEncounter(c)
         } else {
@@ -231,7 +201,7 @@ function followTrail() {
         return
     }
     if (spawnSign()) {
-        say("You can't see anything yet... but the trail goes on. (+1 to Spot)")
+        say("Nothing yet... but the trail goes on. It'll be easier to spot next time.")
     } else {
         say("The trail fades into the undergrowth.")
         endTrail()
@@ -257,8 +227,62 @@ game.onUpdateInterval(300, function () {
 
     if (sign || (player.vx == 0 && player.vy == 0)) return
     const habitat = habitatAt(loc)
-    if (habitat && Math.percentChance(TRACK_CHANCE)) startTrail(habitat)
+    if (habitat && Math.percentChance(rumorIn(habitat) ? TRACK_CHANCE * 2 : TRACK_CHANCE)) startTrail(habitat)
 })
+
+function rumorIn(habitat: Image): boolean {
+    for (const c of cryptids) if (c.habitat == habitat && c.rumor != "" && !c.photographed) return true
+    return false
+}
+
+// ---------------------------------------------------------------- witnesses
+for (const w of witnesses) {
+    w.sprite = sprites.create(w.art, SpriteKind.Witness)
+    tiles.placeOnTile(w.sprite, tiles.getTileLocation(w.col, w.row))
+    w.sprite.z = 5
+    w.sprite.sayText("!")
+}
+
+function cryptidById(id: string): Cryptid {
+    for (const c of cryptids) if (c.id == id) return c
+    return null
+}
+
+function gearById(id: string): Gear {
+    for (const g of gear) if (g.id == id) return g
+    return null
+}
+
+function nearbyWitness(): Witness {
+    for (const w of witnesses) {
+        if (Math.abs(w.sprite.x - player.x) <= 20 && Math.abs(w.sprite.y - player.y) <= 20) return w
+    }
+    return null
+}
+
+function talkTo(w: Witness) {
+    const c = cryptidById(w.cryptidId)
+    if (!w.talked) {
+        w.talked = true
+        w.sprite.sayText("")
+        say(w.name + ": " + w.rumor)
+        if (c) {
+            c.rumor = w.note
+            if (w.quest != "") say(w.quest)
+            say("RUMOR added to your Field Journal. Tracks will be easier to find there.")
+        }
+    } else if (c && c.photographed && !w.rewarded && w.rewardGear != "") {
+        w.rewarded = true
+        const g = gearById(w.rewardGear)
+        g.count++
+        say(w.name + ": " + w.thanks)
+        say("You got a " + g.name + "! (now x" + g.count + ")")
+    } else if (c && !c.photographed && w.quest != "") {
+        say(w.name + ": " + w.quest)
+    } else {
+        say(w.name + ": " + w.idle)
+    }
+}
 
 function visitStation() {
     traps = MAX_TRAPS
@@ -376,12 +400,11 @@ function drawAlertBar(img: Image) {
 
 function actionHint(a: string): string {
     const b = currentBonus()
-    const bonusText = b > 0 ? " (+" + b + ")" : (b < 0 ? " (" + b + ")" : "")
-    if (a == "PHOTO") return "Need " + enc.photo + "+" + bonusText + "  +1 Clout"
-    if (a == "TRAP") return "Need " + enc.trap + "+" + bonusText + "  Traps:" + traps
-    if (a == "HUNT") return "Need " + enc.hunt + "+" + bonusText + "  Hardest!"
+    if (a == "PHOTO") return Minigames.difficultyName(enc.photo, b) + "  +1 Clout"
+    if (a == "TRAP") return Minigames.difficultyName(enc.trap, b) + "  Traps: " + traps
+    if (a == "HUNT") return Minigames.difficultyName(enc.hunt, b) + "  +" + enc.huntReward + " pts"
     if (a == "GEAR") return "Use an item from your pack"
-    if (a == "SNEAK") return "Need " + enc.spot + "+" + bonusText + "  Get closer"
+    if (a == "SNEAK") return Minigames.difficultyName(enc.spot, b) + "  Get closer"
     return "Back away safely"
 }
 
@@ -424,7 +447,8 @@ function raiseAlert(n: number) {
 
 // Each action returns: 0 = turn used, 1 = encounter over, 2 = no turn used.
 function actPhoto(): number {
-    if (rollCheck("PHOTO", enc.photo, takeBonus())) {
+    const shaky = penalty > 0
+    if (Minigames.photo(enc, enc.photo, takeBonus(), shaky)) {
         const first = !enc.photographed
         enc.photographed = true
         enc.photos++
@@ -447,7 +471,7 @@ function actTrap(): number {
         return 2
     }
     traps--
-    if (rollCheck("TRAP", enc.trap, takeBonus())) {
+    if (Minigames.timing("TRAP", enc.trap, takeBonus(), 1)) {
         enc.trapped++
         info.changeScoreBy(enc.trapReward)
         say("GOT IT! The " + enc.name + " is safely trapped. +" + enc.trapReward + " points")
@@ -460,7 +484,7 @@ function actTrap(): number {
 }
 
 function actHunt(): number {
-    if (rollCheck("HUNT", enc.hunt, takeBonus())) {
+    if (Minigames.timing("HUNT", enc.hunt, takeBonus(), 2)) {
         enc.hunted++
         info.changeScoreBy(enc.huntReward)
         clout += 2
@@ -478,11 +502,11 @@ function actSneak(): number {
         say("You're as close as you dare to get.")
         return 2
     }
-    if (rollCheck("SNEAK", enc.spot, takeBonus())) {
+    if (Minigames.sneak(enc, enc.spot, takeBonus())) {
         distance--
         raiseAlert(5)
         drawEncounter()
-        say("You creep closer... (+1 to your rolls)")
+        say("You creep closer... Everything gets easier up close.")
     } else {
         raiseAlert(15)
         drawEncounter()
@@ -502,7 +526,7 @@ function useGear(g: Gear): number {
         gearBonus += 3
         raiseAlert(-25)
         drawEncounter()
-        say("The " + g.name + " works! The " + enc.name + " is distracted. +3 to your next roll.")
+        say("The " + g.name + " works! The " + enc.name + " is distracted. Your next try is easier.")
     } else {
         raiseAlert(10)
         drawEncounter()
@@ -569,7 +593,7 @@ function chooseAction() {
 let journalIndex = 0
 
 function statusText(c: Cryptid): string {
-    if (!c.seen) return "not found"
+    if (!c.seen) return c.rumor != "" ? "rumor heard" : "not found"
     if (c.trapped + c.hunted > 0) return "caught x" + (c.trapped + c.hunted)
     if (c.photographed) return "photographed"
     return "spotted"
@@ -605,14 +629,16 @@ function openJournal() {
 
 function readEntry(c: Cryptid) {
     if (!c.seen) {
-        say("??? - You haven't found this cryptid yet. Keep looking for tracks.")
+        if (c.rumor != "") game.showLongText("???\n \nRUMOR: " + c.rumor + "\n \nYou haven't found it yet.", DialogLayout.Full)
+        else say("??? - You haven't found this cryptid yet. Talk to people and look for tracks.")
         return
     }
     let t = c.name.toUpperCase() + "\n\"" + c.epithet + "\"\n" + c.rarity + " - " + c.region + "\nHabitat: " + c.habitatName
+    if (c.rumor != "") t += "\n \nRUMOR: " + c.rumor
     if (c.photographed) {
         t += "\n \n" + c.notes
         t += "\n \nABILITY - " + c.abilityName + ": " + c.abilityText
-        t += "\n \nSPOT " + c.spot + "+  PHOTO " + c.photo + "+\nTRAP " + c.trap + "+  HUNT " + c.hunt + "+"
+        t += "\n \nDIFFICULTY (1-10)\nSpot " + c.spot + "  Photo " + c.photo + "\nTrap " + c.trap + "  Hunt " + c.hunt
         t += "\nTrap " + c.trapReward + " pts, Hunt " + c.huntReward + " pts"
         let weak = "???"
         if (c.weaknessKnown) {
@@ -650,7 +676,15 @@ controller.left.onEvent(ControllerButtonEvent.Pressed, function () { moveCursor(
 controller.right.onEvent(ControllerButtonEvent.Pressed, function () { moveCursor(1, 0) })
 
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (state == ST_ENCOUNTER) {
+    if (state == ST_EXPLORE) {
+        const w = nearbyWitness()
+        if (w) {
+            state = ST_BUSY
+            freezePlayer()
+            talkTo(w)
+            resumeExplore()
+        }
+    } else if (state == ST_ENCOUNTER) {
         chooseAction()
     } else if (state == ST_GEAR) {
         state = ST_BUSY
@@ -676,5 +710,5 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
 
 // ---------------------------------------------------------------- start
 hideOverlay()
-game.showLongText("CRYPTID HUNTERS\n \nThe forests of the Pacific Northwest hide things nobody can explain. Find them, photograph them, trap them.\n \nArrows: move\nA: choose\nB: Field Journal\n \nWalk through deep forest, brush and rocky ridges to look for tracks.", DialogLayout.Full)
+game.showLongText("CRYPTID HUNTERS\n \nThe forests of the Pacific Northwest hide things nobody can explain. Find them, photograph them, trap them.\n \nArrows: move\nA: talk / choose\nB: Field Journal\n \nTalk to people with a ! to hear rumors, then look for tracks in the deep forest, brush and rocky ridges.", DialogLayout.Full)
 resumeExplore()

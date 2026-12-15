@@ -20,33 +20,49 @@ Bigfoot, Dogman and Thunderbird.
 
 | Control | Exploring | Encounter |
 |---|---|---|
-| Arrows | Walk | Move the menu cursor |
-| A | — | Choose an action |
+| Arrows | Walk | Move the menu cursor / play the minigame |
+| A | Talk to someone nearby | Choose an action |
 | B | Open the Field Journal | Back out of the gear menu |
 
+- **Witnesses:** people with a **!** over their head have seen something. Talk to
+  them for a **rumor**: it goes in your Field Journal and makes that cryptid's
+  tracks show up more often. Bring them a photo of it and they'll give you gear.
+  - Dale the camper (by the lake) - Bigfoot
+  - Old Pete the fisherman (end of the lake path) - Thunderbird
+  - Maya (next to the ranger station) - Dogman
+  - Ranger Kim (ranger station) - tips
 - **Tracking:** walking through **deep forest** (Bigfoot), **brush** (Dogman) or
-  **rocky ridges** (Thunderbird) can turn up tracks. Walk onto them to roll
-  **Spot**. Miss, and the trail continues with +1 to the next Spot roll, for up
-  to 3 tries. Sometimes it's just a deer.
-- **Encounters:** each turn choose one action, then the cryptid reacts.
-  - **PHOTO:** unlocks the full Field Journal entry. +1 Clout.
-  - **TRAP:** uses a trap. Success earns the card's Trap points and ends the encounter.
-  - **HUNT:** the hardest roll. Earns the card's Hunt points and +2 Clout.
+  **rocky ridges** (Thunderbird) can turn up tracks. Walk onto them to play
+  **Spot**: watch the bushes, notice where eyes flash, then pick that bush. Miss,
+  and the trail continues and gets easier, for up to 3 tries. Sometimes it's just a deer.
+- **Encounters:** each turn choose one action, then the cryptid reacts. Every
+  action is a short skill minigame:
+  - **PHOTO - viewfinder:** steer the camera with the arrows, get the cryptid in
+    the circle, press A. Unlocks the full Field Journal entry. +1 Clout.
+  - **TRAP - timing bar:** press A while the marker is in the green. Uses a trap;
+    success earns the card's Trap points and ends the encounter.
+  - **HUNT - timing bar, twice in a row, faster:** earns the card's Hunt points and +2 Clout.
+  - **SNEAK - red light, green light:** hold RIGHT to creep closer, freeze when the
+    **?** appears. FAR -> NEAR -> CLOSE; everything gets easier up close.
   - **GEAR:** use an item. The one that matches the cryptid's weakness lowers
-    Alert and gives +3 to your next roll.
-  - **SNEAK:** roll Spot to move closer. FAR → NEAR → CLOSE, +1 to all rolls per step.
+    Alert and makes your next try easier.
   - **LEAVE:** back away safely.
+- **Difficulty:** each card number (Spot, Photo, Trap, Hunt) sets how hard that
+  minigame is: a smaller green zone, a faster cryptid, a shorter warning. Being
+  close and using the right gear make it easier; the menu shows Easy / Medium /
+  Hard / Very hard.
 - **Alert:** every action and every cryptid turn raises the Alert meter. When it
-  fills, the cryptid escapes. Special abilities can push you back or shake your nerve.
-- **Rolls:** d10 + bonuses must meet the card's target (shown as "need 7+").
+  fills, the cryptid escapes. Special abilities can push you back or make your
+  hands shake.
 - **Ranger station:** step on the door to restock traps and gear.
 
 ## Project layout
 
 | File | What it is |
 |---|---|
-| `main.ts` | Game logic: exploring, tracking, encounters, journal |
-| `data.ts` | Cryptid stats and gear. **Placeholder numbers** until the real cryptid CSV is added |
+| `main.ts` | Game logic: exploring, witnesses, tracking, encounters, journal |
+| `minigames.ts` | The Spot, Photo, Trap/Hunt and Sneak minigames |
+| `data.ts` | Cryptids, gear and witnesses. **Placeholder numbers** until the real cryptid CSV is added |
 | `map.ts` | Generated tiles and tilemap. Don't edit by hand |
 | `art.ts` | Generated placeholder sprites |
 | `tools/pnw_forest.txt` | The map as text. Edit it, then run `python3 tools/build_map.py` |
