@@ -5,6 +5,7 @@
 // tracks; follow them to find a cryptid. In an encounter, choose PHOTO, TRAP,
 // HUNT, GEAR, SNEAK or LEAVE; each action is a short skill minigame (see
 // minigames.ts). B opens the Field Journal. The ranger station restocks gear.
+// Catch every cryptid in a region and the station offers a trip to the next one.
 
 namespace SpriteKind {
     export const Sign = SpriteKind.create()
@@ -29,16 +30,17 @@ const DISTANCE_NAMES = ["", "CLOSE", "NEAR", "FAR"]
 let state = ST_BUSY
 let clout = 0
 let traps = MAX_TRAPS
-const cryptids = Data.cryptids()
-const gear = Data.gear()
-const witnesses = Data.witnesses()
+const gear = Data.gear()             // every item; counts carry between regions
+const regions = Data.regions()
+let regionIndex = 0
+let region: Region = null
+let cryptids: Cryptid[] = []         // the current region's
+let witnesses: Witness[] = []
+let pack: Gear[] = []                // the gear you can use here
 
 // ---------------------------------------------------------------- world setup
-tiles.setCurrentTilemap(Maps.pnwForest())
-scene.setBackgroundColor(6)
 const player = sprites.create(Art.PLAYER, SpriteKind.Player)
 player.z = 10
-tiles.placeOnTile(player, tiles.getTileLocation(19, 25))
 scene.cameraFollowSprite(player)
 info.setScore(0)
 
@@ -97,7 +99,7 @@ function resumeExplore() {
     hideOverlay()
     controller.moveSprite(player, WALK_SPEED, WALK_SPEED)
     state = ST_EXPLORE
-    Tunes.play(Tunes.EXPLORE)
+    Tunes.play(region.song)
 }
 
 function sfx(good: boolean) {
@@ -121,9 +123,7 @@ let trailHabitat: Image = null
 let trailSteps = 0
 
 function habitatAt(loc: tiles.Location): Image {
-    if (tiles.tileAtLocationEquals(loc, Tiles.FOREST)) return Tiles.FOREST
-    if (tiles.tileAtLocationEquals(loc, Tiles.BRUSH)) return Tiles.BRUSH
-    if (tiles.tileAtLocationEquals(loc, Tiles.RIDGE)) return Tiles.RIDGE
+    for (const c of cryptids) if (tiles.tileAtLocationEquals(loc, c.habitat)) return c.habitat
     return null
 }
 
@@ -259,12 +259,46 @@ function rumorIn(habitat: Image): boolean {
     return false
 }
 
-// ---------------------------------------------------------------- witnesses
-for (const w of witnesses) {
-    w.sprite = sprites.create(w.art, SpriteKind.Witness)
-    tiles.placeOnTile(w.sprite, tiles.getTileLocation(w.col, w.row))
-    w.sprite.z = 5
-    w.sprite.sayText("!")
+// ---------------------------------------------------------------- regions
+function loadRegion(i: number) {
+    if (region) for (const w of region.witnesses) if (w.sprite) w.sprite.destroy()
+    endTrail()
+    regionIndex = i
+    region = regions[i]
+    cryptids = region.cryptids
+    witnesses = region.witnesses
+    pack = []
+    for (const id of region.gear) pack.push(gearById(id))
+    tiles.setCurrentTilemap(region.map())
+    scene.setBackgroundColor(region.background)
+    tiles.placeOnTile(player, tiles.getTileLocation(region.startCol, region.startRow))
+    for (const w of witnesses) {
+        w.sprite = sprites.create(w.art, SpriteKind.Witness)
+        tiles.placeOnTile(w.sprite, tiles.getTileLocation(w.col, w.row))
+        w.sprite.z = 5
+        if (!w.talked) w.sprite.sayText("!")
+    }
+}
+
+function regionCleared(): boolean {
+    for (const c of cryptids) if (!c.caught()) return false
+    return true
+}
+
+function travel() {
+    const next = regions[regionIndex + 1]
+    const img = overlay.image
+    img.fill(15)
+    const t = "On the road to the"
+    img.print(t, 80 - t.length * 3, 50, 1, image.font8)
+    img.print(next.name.toUpperCase(), 80 - next.name.length * 3, 62, 5, image.font8)
+    showOverlay()
+    Tunes.stop()
+    pause(2000)
+    loadRegion(regionIndex + 1)
+    traps = MAX_TRAPS
+    for (const g of gear) g.count = Math.max(g.count, g.max)
+    showText(region.intro, DialogLayout.Full)
 }
 
 function cryptidById(id: string): Cryptid {
@@ -311,10 +345,17 @@ function talkTo(w: Witness) {
 
 function visitStation() {
     traps = MAX_TRAPS
-    for (const g of gear) g.count = g.max
-    say("RANGER STATION: Traps and gear restocked. Good luck out there!")
+    for (const g of gear) g.count = Math.max(g.count, g.max)
+    say(region.station + ": Traps and gear restocked. Good luck out there!")
     // step the player off the door so it doesn't re-trigger straight away
-    tiles.placeOnTile(player, tiles.getTileLocation(19, 25))
+    tiles.placeOnTile(player, tiles.getTileLocation(region.startCol, region.startRow))
+    if (regionCleared() && regionIndex + 1 < regions.length) {
+        const next = regions[regionIndex + 1]
+        pauseUntil(() => !controller.A.isPressed() && !controller.B.isPressed())
+        const go = game.ask("Travel to the", next.name + "?")
+        settleInput()
+        if (go) travel()
+    }
     resumeExplore()
 }
 
@@ -384,6 +425,38 @@ function drawSceneBackground(img: Image, habitat: Image) {
             img.fillCircle(x + 9, 14, 12, 6)
         }
         img.fillRect(0, 66, 160, 14, 6)
+    } else if (habitat == Tiles.SWAMP) {
+        // dusky cypress swamp with hanging moss
+        img.fillRect(0, 0, 160, 80, 11)
+        for (let x = 2; x < 160; x += 26) {
+            img.fillRect(x + 8, 8, 7, 62, 14)
+            img.fillTriangle(x + 3, 70, x + 11, 50, x + 20, 70, 14)
+            img.fillCircle(x + 11, 10, 14, 6)
+            for (let m = 0; m < 4; m++) img.drawLine(x + 2 + m * 6, 16, x + 2 + m * 6, 26 + (m * 7) % 10, 13)
+        }
+        img.fillRect(0, 66, 160, 14, 14)
+        for (let x = 0; x < 160; x += 9) img.fillRect(x, 67 + (x % 3), 4, 1, 7)
+    } else if (habitat == Tiles.BAYOU) {
+        // night on the bayou: moon, far tree line and dark water
+        img.fillRect(0, 0, 160, 80, 8)
+        img.fillCircle(126, 16, 8, 1)
+        img.fillCircle(130, 14, 7, 8)
+        for (let x = 0; x < 160; x += 12) img.fillCircle(x + 6, 50, 10 + (x % 5), 12)
+        img.fillRect(0, 50, 160, 8, 12)
+        img.fillRect(0, 58, 160, 22, 6)
+        for (let y = 61; y < 80; y += 4) img.drawLine(((y * 37) % 60), y, ((y * 37) % 60) + 30, y, 9)
+        for (let x = 20; x < 160; x += 45) img.fillCircle(x, 72, 3, 7)
+    } else if (habitat == Tiles.MARSH) {
+        // sunset over the reeds
+        img.fillRect(0, 0, 160, 30, 2)
+        img.fillRect(0, 30, 160, 25, 4)
+        img.fillCircle(40, 44, 10, 5)
+        img.fillRect(0, 55, 160, 25, 13)
+        for (let x = 0; x < 160; x += 4) {
+            const h = 10 + ((x * 7) % 13)
+            img.fillRect(x, 70 - h, 2, h + 10, 7)
+            if (x % 12 == 0) img.fillRect(x, 68 - h, 2, 4, 14)    // cattails
+        }
     } else {
         img.fillRect(0, 0, 160, 80, 8)
         img.fillCircle(30, 16, 7, 1)
@@ -439,13 +512,13 @@ function drawPanel(img: Image) {
     img.drawRect(0, 80, 160, 40, 1)
     if (state == ST_GEAR) {
         img.print("GEAR  (B: back)", 6, 82, 5, image.font5)
-        for (let i = 0; i < gear.length; i++) {
-            const g = gear[i]
+        for (let i = 0; i < pack.length; i++) {
+            const g = pack[i]
             const y = 90 + i * 7
             const sel = i == gearIndex
             img.print((sel ? "> " : "  ") + g.name + " x" + g.count, 6, y, sel ? 5 : 1, image.font5)
         }
-        img.print(gear[gearIndex].desc, 3, 112, 13, image.font5)
+        img.print(pack[gearIndex].desc, 3, 112, 13, image.font5)
         return
     }
     for (let i = 0; i < ACTIONS.length; i++) {
@@ -493,7 +566,7 @@ function actPhoto(): number {
 
 function actTrap(): number {
     if (traps <= 0) {
-        say("You're out of traps! Restock at the ranger station.")
+        say("You're out of traps! Restock at the " + region.station.toLowerCase() + ".")
         return 2
     }
     traps--
@@ -528,8 +601,11 @@ function actHunt(): number {
 }
 
 function checkAllCaught() {
-    for (const c of cryptids) if (!c.caught()) return
-    say("That's every cryptid in the Pacific Northwest! You're the most famous cryptid hunter around. Final score: " + info.score() + " points, " + clout + " Clout.")
+    if (!regionCleared()) return
+    say(region.finale)
+    if (regionIndex + 1 >= regions.length) {
+        say("FINAL SCORE: " + info.score() + " points, " + clout + " Clout. Thanks for playing!")
+    }
 }
 
 function actSneak(): number {
@@ -640,6 +716,7 @@ function drawJournal() {
     img.fill(13)
     img.drawRect(2, 2, 156, 116, 14)
     img.print("FIELD JOURNAL", 6, 6, 14, image.font8)
+    img.print(region.shortName, 154 - region.shortName.length * 6, 7, 12, image.font5)
     let found = 0
     for (const c of cryptids) if (c.seen) found++
     img.print("Found " + found + "/" + cryptids.length + "  Pts " + info.score() + "  Clout " + clout, 6, 18, 12, image.font5)
@@ -700,7 +777,7 @@ function moveCursor(dx: number, dy: number) {
         menuIndex = row * 3 + col
         drawEncounter()
     } else if (state == ST_GEAR) {
-        gearIndex = (gearIndex + dy + gear.length) % gear.length
+        gearIndex = (gearIndex + dy + pack.length) % pack.length
         drawEncounter()
     } else if (state == ST_JOURNAL) {
         journalIndex = (journalIndex + dy + cryptids.length) % cryptids.length
@@ -727,7 +804,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
         chooseAction()
     } else if (state == ST_GEAR) {
         state = ST_BUSY
-        finishTurn(useGear(gear[gearIndex]))
+        finishTurn(useGear(pack[gearIndex]))
     } else if (state == ST_JOURNAL) {
         state = ST_BUSY
         readEntry(cryptids[journalIndex])
@@ -750,6 +827,7 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
 
 // ---------------------------------------------------------------- start
 hideOverlay()
-Tunes.play(Tunes.EXPLORE)
-showText("CRYPTID HUNTERS\n \nThe forests of the Pacific Northwest hide things nobody can explain. Find them, photograph them, trap them.\n \nArrows: move\nA: talk / choose\nB: Field Journal\n \nTalk to people with a ! to hear rumors, then look for tracks in the deep forest, brush and rocky ridges.", DialogLayout.Full)
+loadRegion(0)
+Tunes.play(region.song)
+showText(region.intro, DialogLayout.Full)
 resumeExplore()

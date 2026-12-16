@@ -124,6 +124,20 @@ namespace Tunes {
             "A2 - - - E3 - - -   F2 - - - C3 - - -   D3 - - - A2 - - -   E2 - - - B2 - G#2 - ")
     ])
 
+    // Exploring the Southern Swamp: a lazy, swung blues in E.
+    export const SWAMP = new Song(150, true, [
+        new Voice(WaveShape.Triangle, 70, 1,
+            "B4 - - . . . G4 - A4 B4 - .   D5 - B4 A4 - G4 E4 - - . . .   " +
+            "A4 - - C5 - C#5 E5 - C#5 A4 - .   G4 - E4 . . . . . . E4 - G4   " +
+            "F#4 - A4 B4 - D#5 F#5 - - D#5 - B4   C#5 - - A4 - - E4 - G4 A4 - .   " +
+            "B4 - G4 A4 - G4 E4 - - - - .   . . . . . . D#4 - F#4 A4 - B4"),
+        new Voice(WaveShape.Sine, 110, 1,
+            "E2 - G#2 B2 - C#3 E3 - C#3 B2 - G#2   E2 - G#2 B2 - C#3 E3 - C#3 B2 - G#2   " +
+            "A2 - C#3 E3 - F#3 A3 - F#3 E3 - C#3   E2 - G#2 B2 - C#3 E3 - C#3 B2 - G#2   " +
+            "B2 - D#3 F#3 - G#3 B3 - G#3 F#3 - D#3   A2 - C#3 E3 - F#3 A3 - F#3 E3 - C#3   " +
+            "E2 - G#2 B2 - C#3 E3 - C#3 B2 - G#2   B2 - D#3 F#3 - G#3 B3 - G#3 F#3 - D#3")
+    ])
+
     // An encounter: a heartbeat and a creeping bass line.
     export const ENCOUNTER = new Song(150, true, [
         new Voice(WaveShape.Triangle, 55, 1,

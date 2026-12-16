@@ -7,8 +7,13 @@ A top-down cryptid-hunting adventure for MakeCode Arcade. Explore the wilds,
 follow tracks, and photograph, trap or hunt legendary creatures to fill your
 Field Journal.
 
-**Prototype:** one region (Pacific Northwest forest) and three cryptids:
-Bigfoot, Dogman and Thunderbird.
+**Prototype:** two regions with three cryptids each:
+
+- **Pacific Northwest:** Bigfoot, Dogman and Thunderbird
+- **Southern Swamp:** Skunk Ape, Rougarou and Lizard Man
+
+Catch every cryptid in the Pacific Northwest, then go to the ranger station
+to travel to the Southern Swamp. Your points, Clout and gear come with you.
 
 ## Play it
 
@@ -55,6 +60,12 @@ Bigfoot, Dogman and Thunderbird.
   fills, the cryptid escapes. Special abilities can push you back or make your
   hands shake.
 - **Ranger station:** step on the door to restock traps and gear.
+- **Southern Swamp:** the locals have the rumors here.
+  - Gator Gus the airboat guide (end of the north boardwalk) - Skunk Ape, in the cypress swamp
+  - Mama Jo the storyteller (next to the bait shop) - Rougarou, in the bayou shallows
+  - Tyler (on the marsh boardwalk) - Lizard Man, in the marsh reeds
+  - Warden Ruiz (bait shop) - tips
+  - The bait shop restocks your gear. The Rougarou can't resist **Counting Beans**.
 - **Making the news:** trap or hunt a cryptid and the front page of *The
   Timberline Gazette* spins onto the screen ("ELUSIVE DOGMAN CAPTURED!") with a
   photo, the story, a quote from the witness who told you about it, and your
@@ -70,11 +81,11 @@ Bigfoot, Dogman and Thunderbird.
 | `minigames.ts` | The Spot, Photo, Trap/Hunt and Sneak minigames |
 | `tunes.ts` | Background music: a small step sequencer and the songs |
 | `newspaper.ts` | The newspaper front page shown after a capture |
-| `data.ts` | Cryptids, gear and witnesses. **Placeholder numbers** until the real cryptid CSV is added |
+| `data.ts` | Regions, cryptids, gear and witnesses. **Placeholder numbers** until the real cryptid CSV is added |
 | `map.ts` | Generated tiles and tilemap. Don't edit by hand |
 | `art.ts` | Generated placeholder sprites |
-| `tools/pnw_forest.txt` | The map as text. Edit it, then run `python3 tools/build_map.py` |
-| `tools/build_map.py` | Builds `map.ts` from the text map |
+| `tools/pnw_forest.txt`, `tools/southern_swamp.txt` | The maps as text. Edit one, then run `python3 tools/build_map.py` |
+| `tools/build_map.py` | Builds `map.ts` (all tiles and maps) from the text maps |
 | `tools/build_art.py` | Builds `art.ts` |
 
 ## Placeholder data

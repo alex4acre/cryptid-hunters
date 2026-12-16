@@ -135,7 +135,148 @@ class Witness {
     }
 }
 
+// One place you can travel to: its map, people, cryptids and gear.
+class Region {
+    name: string            // "Pacific Northwest"
+    shortName: string       // for the Field Journal title
+    paper: string           // the local newspaper
+    station: string         // where you restock: "RANGER STATION"
+    map: () => tiles.TileMapData
+    background: number
+    startCol: number
+    startRow: number
+    cryptids: Cryptid[]
+    witnesses: Witness[]
+    gear: string[]          // ids of the gear in your pack here (3 at most)
+    intro: string
+    finale: string          // said when its last cryptid is caught
+    song: Song
+
+    constructor(name: string, shortName: string) {
+        this.name = name
+        this.shortName = shortName
+        this.startCol = 19
+        this.startRow = 25
+    }
+}
+
 namespace Data {
+    export function regions(): Region[] {
+        const pnw = new Region("Pacific Northwest", "PNW")
+        pnw.paper = "THE TIMBERLINE GAZETTE"
+        pnw.station = "RANGER STATION"
+        pnw.map = Maps.pnwForest
+        pnw.background = 6
+        pnw.cryptids = cryptids()
+        pnw.witnesses = witnesses()
+        pnw.gear = ["lure", "flare", "mirror"]
+        pnw.song = Tunes.EXPLORE
+        pnw.intro = "CRYPTID HUNTERS\n \nThe forests of the Pacific Northwest hide things nobody can explain. Find them, photograph them, trap them.\n \nArrows: move\nA: talk / choose\nB: Field Journal\n \nTalk to people with a ! to hear rumors, then look for tracks in the deep forest, brush and rocky ridges."
+        pnw.finale = "That's every cryptid in the Pacific Northwest! Ranger Kim got a call: something strange is stinking up the swamps down south. Head to the ranger station when you're ready to travel."
+
+        const swamp = new Region("Southern Swamp", "SWAMP")
+        swamp.paper = "THE BAYOU BUGLE"
+        swamp.station = "BAIT SHOP"
+        swamp.map = Maps.southernSwamp
+        swamp.background = 6
+        swamp.cryptids = swampCryptids()
+        swamp.witnesses = swampWitnesses()
+        swamp.gear = ["lure", "flare", "beans"]
+        swamp.song = Tunes.SWAMP
+        swamp.intro = "SOUTHERN SWAMP\n \nYou step off the bus into the heat: cypress trees, black water and a million buzzing bugs. Folks here whisper about a stinking ape, a werewolf of the bayou and a lizard man.\n \nTalk to the locals, then look for tracks in the cypress swamp, the bayou shallows and the marsh. The bait shop restocks your gear."
+        swamp.finale = "You caught every cryptid in the swamp too! Two regions, six cryptids. You're a legend. More places to explore are coming soon..."
+
+        return [pnw, swamp]
+    }
+
+    export function swampWitnesses(): Witness[] {
+        const guide = new Witness("GATOR GUS the airboat guide", Art.GUIDE, 21, 9)
+        guide.cryptidId = "SW01"
+        guide.rumor = "Smelled it before I saw it. Rotten eggs and wet dog! Seven feet tall, red fur, standing in the cypress swamp out west."
+        guide.note = "Gus smelled a terrible stink and saw a red-furred ape in the cypress swamp to the west."
+        guide.quest = "Get me a photo and I'll give you a Food Lure. It went straight for my bait bucket."
+        guide.rewardGear = "lure"
+        guide.thanks = "Ha! That's the stinker! Here's a Food Lure. Hold your nose."
+        guide.idle = "Smell that? ...Nope, just the swamp."
+        guide.shortName = "Gus"
+        guide.pressQuote = "I smelled it from my airboat!"
+
+        const teller = new Witness("MAMA JO the storyteller", Art.STORYTELLER, 22, 24)
+        teller.cryptidId = "SW02"
+        teller.rumor = "My grandmother told me about the rougarou: a wolf's head on a man's body, prowling the bayou up north. Folks heard howling out there just last week."
+        teller.note = "Mama Jo says the rougarou prowls the bayou shallows to the north. A wolf's head on a man's body."
+        teller.quest = "Show me a photo and I'll give you my Counting Beans. A rougarou can't help counting every one."
+        teller.rewardGear = "beans"
+        teller.thanks = "Lord have mercy, it's real! Take these Counting Beans, child."
+        teller.idle = "Keep a few beans in your pocket. Just in case."
+        teller.shortName = "Mama Jo"
+        teller.pressQuote = "Grandma was right!"
+
+        const teen = new Witness("TYLER", Art.TEEN, 32, 24)
+        teen.cryptidId = "SW03"
+        teen.rumor = "Something clawed up my truck last night! Green, scaly, with red eyes. It ran off into the marsh to the east."
+        teen.note = "Tyler saw a green, scaly creature with red eyes run into the marsh to the east."
+        teen.quest = "Take a picture so the insurance guy believes me! I'll give you a Flare."
+        teen.rewardGear = "flare"
+        teen.thanks = "YES! Proof! Here's the Flare. It really hated my headlights."
+        teen.idle = "I'm parking in the garage from now on."
+        teen.shortName = "Tyler"
+        teen.pressQuote = "Who's paying for my truck?"
+
+        const warden = new Witness("WARDEN RUIZ", Art.WARDEN, 16, 24)
+        warden.rumor = "Welcome to the swamp. Stick to the boardwalks when you can, and talk to the locals. Everybody here has a story."
+        warden.idle = "Out here a Food Lure, a Flare and a bag of beans can save your hide."
+
+        return [guide, teller, teen, warden]
+    }
+
+    export function swampCryptids(): Cryptid[] {
+        const ape = new Cryptid("SW01", "Skunk Ape", "Stink of the Swamp", Art.SKUNK_APE, Art.SKUNK_APE_ICON)
+        ape.setStats("Uncommon", 4, 5, 5, 7, 6, 9)
+        ape.region = "Southern swamps"
+        ape.habitat = Tiles.SWAMP
+        ape.habitatName = "Cypress swamp"
+        ape.abilityName = "Stench Cloud"
+        ape.abilityText = "The smell makes your eyes water. Your next try is harder."
+        ape.abilityKind = ABILITY_FEAR
+        ape.weakness = "lure"
+        ape.notes = "Bigfoot's smelly southern cousin. Reddish fur matted with moss. You can smell it from a long way off."
+        ape.clue = "A rotten-egg stink hangs in the air. Big muddy handprints on a cypress..."
+        ape.headline = "SMELLY"
+        ape.place = "cypress swamp"
+
+        const rougarou = new Cryptid("SW02", "Rougarou", "Werewolf of the Bayou", Art.ROUGAROU, Art.ROUGAROU_ICON)
+        rougarou.setStats("Rare", 6, 7, 7, 8, 9, 13)
+        rougarou.region = "Louisiana bayous"
+        rougarou.habitat = Tiles.BAYOU
+        rougarou.habitatName = "Bayou shallows"
+        rougarou.abilityName = "Into the Mist"
+        rougarou.abilityText = "It drops to all fours and slinks deeper into the bayou."
+        rougarou.abilityKind = ABILITY_RETREAT
+        rougarou.weakness = "beans"
+        rougarou.notes = "A wolf-headed man from old Cajun stories. Legend says it must stop and count anything spilled in front of it."
+        rougarou.clue = "Wolf tracks in the mud... that turn into bare human footprints halfway along."
+        rougarou.headline = "HOWLING"
+        rougarou.place = "bayou"
+
+        const lizard = new Cryptid("SW03", "Lizard Man", "Scaly Terror of the Marsh", Art.LIZARD_MAN, Art.LIZARD_MAN_ICON)
+        lizard.setStats("Uncommon", 5, 6, 5, 7, 7, 10)
+        lizard.region = "South Carolina marsh"
+        lizard.habitat = Tiles.MARSH
+        lizard.habitatName = "Marsh reeds"
+        lizard.abilityName = "Swamp Charge"
+        lizard.abilityText = "It charges at you and you scramble all the way back!"
+        lizard.abilityKind = ABILITY_GUST
+        lizard.weakness = "flare"
+        lizard.notes = "A seven-foot, green, scaly man with red eyes and three fingers on each hand. Hates bright lights."
+        lizard.clue = "Three-toed tracks in the mud, and deep scratches on an old fence post..."
+        lizard.headline = "SCALY"
+        lizard.place = "marsh"
+
+        return [ape, rougarou, lizard]
+    }
+
+
     export function witnesses(): Witness[] {
         const camper = new Witness("DALE the camper", Art.CAMPER, 22, 12)
         camper.cryptidId = "CR001"
@@ -228,7 +369,8 @@ namespace Data {
         return [
             new Gear("lure", "Food Lure", 2, "Big hungry things love it."),
             new Gear("flare", "Flare", 2, "A blinding burst of light."),
-            new Gear("mirror", "Signal Mirror", 2, "Flashes sunlight skyward.")
+            new Gear("mirror", "Signal Mirror", 2, "Flashes sunlight skyward."),
+            new Gear("beans", "Counting Beans", 2, "It has to count them all.")
         ]
     }
 
@@ -236,6 +378,9 @@ namespace Data {
     export function wildlifeFor(habitat: Image): string {
         if (habitat == Tiles.RIDGE) return "mountain goat"
         if (habitat == Tiles.FOREST) return "black bear"
+        if (habitat == Tiles.SWAMP) return "raccoon"
+        if (habitat == Tiles.BAYOU) return "alligator"
+        if (habitat == Tiles.MARSH) return "great blue heron"
         return "deer"
     }
 }

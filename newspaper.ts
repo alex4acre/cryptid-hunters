@@ -82,7 +82,7 @@ namespace Newspaper {
         img.fill(PAPER)
         img.drawRect(0, 0, W, H, INK)
 
-        centered(img, "THE TIMBERLINE GAZETTE", 3, INK, image.font8)
+        centered(img, region.paper, 3, INK, image.font8)
         rule(img, 12)
         rule(img, 14)
         img.print("EXTRA!", 4, 16, 2, image.font5)
@@ -99,17 +99,22 @@ namespace Newspaper {
 
         drawPhoto(img, c, hunted)
 
-        const story = c.epithet + " " + (hunted ? "brought down" : "trapped") + " in the " + c.place + "!"
-        let lines = wrap(story, COL_CHARS)
-        const withQuote = lines.concat(wrap(quoteFor(c, hunted), COL_CHARS))
-        const maxLines = 7
-        if (withQuote.length <= maxLines) lines = withQuote
+        // the long story with the quote if it fits, else a short one with the quote
+        const verb = hunted ? "brought down" : "trapped"
+        const quote = wrap(quoteFor(c, hunted), COL_CHARS)
+        const maxLines = 6
+        let lines = wrap(c.epithet + " " + verb + " in the " + c.place + "!", COL_CHARS)
+        if (lines.length + quote.length <= maxLines) lines = lines.concat(quote)
+        else {
+            const short = wrap(c.name + " " + verb + "!", COL_CHARS)
+            if (short.length + quote.length <= maxLines) lines = short.concat(quote)
+        }
         for (let i = 0; i < lines.length && i < maxLines; i++) {
-            img.print(lines[i], COL_X, 57 + i * LINE_H, INK, image.font5)
+            img.print(lines[i], COL_X, 56 + i * LINE_H, INK, image.font5)
         }
         // fake small print to fill the rest of the column
         for (let i = lines.length; i < maxLines; i++) {
-            const y = 58 + i * LINE_H
+            const y = 57 + i * LINE_H
             img.fillRect(COL_X, y, 88 - ((i * 23) % 30), 2, GRAY)
         }
 
