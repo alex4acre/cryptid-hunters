@@ -40,7 +40,7 @@ Bigfoot, Dogman and Thunderbird.
   - **PHOTO - viewfinder:** steer the camera with the arrows, get the cryptid in
     the circle, press A. Unlocks the full Field Journal entry. +1 Clout.
   - **TRAP - timing bar:** press A while the marker is in the green. Uses a trap;
-    success earns the card's Trap points and ends the encounter.
+    success earns the card's Trap points and ends the encounter. A trapped or hunted cryptid is gone for good: its tracks stop appearing.
   - **HUNT - timing bar, twice in a row, faster:** earns the card's Hunt points and +2 Clout.
   - **SNEAK - red light, green light:** hold RIGHT to creep closer, freeze when the
     **?** appears. FAR -> NEAR -> CLOSE; everything gets easier up close.

@@ -136,11 +136,12 @@ function rarityWeight(rarity: string): number {
 
 function pickCryptid(habitat: Image): Cryptid {
     let total = 0
-    for (const c of cryptids) if (c.habitat == habitat) total += rarityWeight(c.rarity)
+    // a caught cryptid is gone: its habitat only has ordinary wildlife left
+    for (const c of cryptids) if (c.habitat == habitat && !c.caught()) total += rarityWeight(c.rarity)
     if (total == 0) return null
     let r = randint(1, total)
     for (const c of cryptids) {
-        if (c.habitat != habitat) continue
+        if (c.habitat != habitat || c.caught()) continue
         r -= rarityWeight(c.rarity)
         if (r <= 0) return c
     }
@@ -254,7 +255,7 @@ game.onUpdateInterval(300, function () {
 })
 
 function rumorIn(habitat: Image): boolean {
-    for (const c of cryptids) if (c.habitat == habitat && c.rumor != "" && !c.photographed) return true
+    for (const c of cryptids) if (c.habitat == habitat && c.rumor != "" && !c.photographed && !c.caught()) return true
     return false
 }
 
@@ -294,13 +295,14 @@ function talkTo(w: Witness) {
             if (w.quest != "") say(w.quest)
             say("RUMOR added to your Field Journal. Tracks will be easier to find there.")
         }
-    } else if (c && c.photographed && !w.rewarded && w.rewardGear != "") {
+    } else if (c && (c.photographed || c.caught()) && !w.rewarded && w.rewardGear != "") {
+        // a capture in the newspaper counts as proof too
         w.rewarded = true
         const g = gearById(w.rewardGear)
         g.count++
         say(w.name + ": " + w.thanks)
         say("You got a " + g.name + "! (now x" + g.count + ")")
-    } else if (c && !c.photographed && w.quest != "") {
+    } else if (c && !c.photographed && !c.caught() && w.quest != "") {
         say(w.name + ": " + w.quest)
     } else {
         say(w.name + ": " + w.idle)
@@ -500,6 +502,7 @@ function actTrap(): number {
         info.changeScoreBy(enc.trapReward)
         say("GOT IT! The " + enc.name + " is safely trapped!")
         Newspaper.show(enc, false, enc.trapReward, 0)
+        checkAllCaught()
         return 1
     }
     raiseAlert(20)
@@ -515,12 +518,18 @@ function actHunt(): number {
         clout += 2
         say("A successful hunt! The " + enc.name + " is yours!")
         Newspaper.show(enc, true, enc.huntReward, 2)
+        checkAllCaught()
         return 1
     }
     raiseAlert(30)
     drawEncounter()
     say("It dodges you with a terrifying roar!")
     return 0
+}
+
+function checkAllCaught() {
+    for (const c of cryptids) if (!c.caught()) return
+    say("That's every cryptid in the Pacific Northwest! You're the most famous cryptid hunter around. Final score: " + info.score() + " points, " + clout + " Clout.")
 }
 
 function actSneak(): number {
@@ -620,7 +629,8 @@ let journalIndex = 0
 
 function statusText(c: Cryptid): string {
     if (!c.seen) return c.rumor != "" ? "rumor heard" : "not found"
-    if (c.trapped + c.hunted > 0) return "caught x" + (c.trapped + c.hunted)
+    if (c.trapped > 0) return "TRAPPED"
+    if (c.hunted > 0) return "HUNTED"
     if (c.photographed) return "photographed"
     return "spotted"
 }
@@ -661,7 +671,7 @@ function readEntry(c: Cryptid) {
     }
     let t = c.name.toUpperCase() + "\n\"" + c.epithet + "\"\n" + c.rarity + " - " + c.region + "\nHabitat: " + c.habitatName
     if (c.rumor != "") t += "\n \nRUMOR: " + c.rumor
-    if (c.photographed) {
+    if (c.photographed || c.caught()) {
         t += "\n \n" + c.notes
         t += "\n \nABILITY - " + c.abilityName + ": " + c.abilityText
         t += "\n \nDIFFICULTY (1-10)\nSpot " + c.spot + "  Photo " + c.photo + "\nTrap " + c.trap + "  Hunt " + c.hunt
@@ -674,7 +684,9 @@ function readEntry(c: Cryptid) {
     } else {
         t += "\n \nTake a clear PHOTO to unlock the full entry."
     }
-    t += "\n \nPhotos " + c.photos + "  Trapped " + c.trapped + "  Hunted " + c.hunted
+    t += "\n \nPhotos " + c.photos
+    if (c.trapped > 0) t += "\nTRAPPED - it's safe in a cage now."
+    if (c.hunted > 0) t += "\nHUNTED - it won't be seen again."
     showText(t, DialogLayout.Full)
 }
 

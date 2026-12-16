@@ -77,7 +77,7 @@ namespace Newspaper {
         return "\"We need a bigger cage!\" -Ranger Kim"
     }
 
-    function drawPage(c: Cryptid, hunted: boolean, again: boolean, points: number, cloutGain: number): Image {
+    function drawPage(c: Cryptid, hunted: boolean, points: number, cloutGain: number): Image {
         const img = image.create(W, H)
         img.fill(PAPER)
         img.drawRect(0, 0, W, H, INK)
@@ -91,8 +91,7 @@ namespace Newspaper {
         rule(img, 23)
 
         centered(img, c.headline + " " + c.name.toUpperCase(), 26, INK, image.font8)
-        let big = hunted ? "BAGGED!" : "CAPTURED!"
-        if (again) big = hunted ? "BAGGED AGAIN" : "RECAPTURED!"
+        const big = hunted ? "BAGGED!" : "CAPTURED!"
         const bigFont = image.doubledFont(image.font8)
         if (big.length * bigFont.charWidth <= W - 4) centered(img, big, 35, INK, bigFont)
         else centered(img, big, 39, INK, image.font8)
@@ -126,8 +125,7 @@ namespace Newspaper {
     // Spins the front page onto the screen and waits for A.
     export function show(c: Cryptid, hunted: boolean, points: number, cloutGain: number) {
         issue++
-        const again = c.trapped + c.hunted > 1
-        const page = sprites.create(drawPage(c, hunted, again, points, cloutGain), SpriteKind.Overlay)
+        const page = sprites.create(drawPage(c, hunted, points, cloutGain), SpriteKind.Overlay)
         page.setFlag(SpriteFlag.RelativeToCamera, true)
         page.setFlag(SpriteFlag.Ghost, true)
         page.z = 200

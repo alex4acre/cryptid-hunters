@@ -68,6 +68,11 @@ class Cryptid {
         this.hunted = 0
     }
 
+    // A cryptid that has been trapped or hunted is gone for good.
+    caught(): boolean {
+        return this.trapped + this.hunted > 0
+    }
+
     setStats(rarity: string, spot: number, photo: number, trap: number, hunt: number, trapReward: number, huntReward: number) {
         this.rarity = rarity
         this.spot = spot
