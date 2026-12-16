@@ -31,6 +31,8 @@ class Cryptid {
     weakness: string        // id of the gear item it is vulnerable to
     notes: string
     clue: string            // what you see when you find its tracks
+    headline: string        // newspaper word before its name: "ELUSIVE"
+    place: string           // where the newspaper says it was caught
     art: Image
     silhouette: Image
     icon: Image             // 16x16 picture for the Field Journal list
@@ -105,6 +107,8 @@ class Witness {
     rewardGear: string      // gear id they give for a photo ("" = none)
     thanks: string
     idle: string            // what they say after that
+    shortName: string       // for newspaper quotes
+    pressQuote: string      // what they tell the newspaper after a capture
     talked: boolean
     rewarded: boolean
     sprite: Sprite
@@ -119,6 +123,8 @@ class Witness {
         this.quest = ""
         this.thanks = ""
         this.note = ""
+        this.shortName = name
+        this.pressQuote = ""
         this.talked = false
         this.rewarded = false
     }
@@ -134,6 +140,8 @@ namespace Data {
         camper.rewardGear = "lure"
         camper.thanks = "That's it! That's the thing! Here, take my Food Lure. Big hungry things can't resist it."
         camper.idle = "I'm not sleeping out here tonight. No way."
+        camper.shortName = "Dale"
+        camper.pressQuote = "I TOLD everyone it was real!"
 
         const fisher = new Witness("OLD PETE the fisherman", Art.FISHERMAN, 25, 16)
         fisher.cryptidId = "CR011"
@@ -143,6 +151,8 @@ namespace Data {
         fisher.rewardGear = "mirror"
         fisher.thanks = "Well I'll be... a real Thunderbird! Here's that Signal Mirror. Flash it at the sky."
         fisher.idle = "Fish aren't biting. Everything in this lake is hiding from something."
+        fisher.shortName = "Old Pete"
+        fisher.pressQuote = "Biggest catch this lake ever saw!"
 
         const kid = new Witness("MAYA", Art.KID, 23, 24)
         kid.cryptidId = "CR009"
@@ -152,6 +162,8 @@ namespace Data {
         kid.rewardGear = "flare"
         kid.thanks = "I KNEW it! I'm showing Mom right now! Here, take the Flare like I promised."
         kid.idle = "I'm staying on the path from now on."
+        kid.shortName = "Maya"
+        kid.pressQuote = "I KNEW it! Mom owes me an apology"
 
         const ranger = new Witness("RANGER KIM", Art.RANGER, 21, 24)
         ranger.rumor = "Strange reports all over the park lately. Talk to the visitors. They've seen more than they let on."
@@ -173,6 +185,8 @@ namespace Data {
         bigfoot.weakness = "lure"
         bigfoot.notes = "A huge, shy forest giant. Leaves enormous bare footprints and is gone before you can raise a camera."
         bigfoot.clue = "Huge bare footprints, deep in the mud. Something heavy walked here..."
+        bigfoot.headline = "LEGENDARY"
+        bigfoot.place = "deep woods"
 
         const dogman = new Cryptid("CR009", "Dogman", "Stalker on Two Legs", Art.DOGMAN, Art.DOGMAN_ICON)
         dogman.setStats("Uncommon", 4, 5, 5, 7, 6, 9)
@@ -185,6 +199,8 @@ namespace Data {
         dogman.weakness = "flare"
         dogman.notes = "An upright, wolf-like creature with glowing eyes. Hates bright light."
         dogman.clue = "Deep claw marks on a stump, as high as your head..."
+        dogman.headline = "ELUSIVE"
+        dogman.place = "tall brush"
 
         const thunderbird = new Cryptid("CR011", "Thunderbird", "Terror from Above", Art.THUNDERBIRD, Art.THUNDERBIRD_ICON)
         thunderbird.setStats("Rare", 5, 7, 6, 8, 8, 12)
@@ -197,6 +213,8 @@ namespace Data {
         thunderbird.weakness = "mirror"
         thunderbird.notes = "A giant bird soaring over remote land. Its wingbeats sound like rolling thunder."
         thunderbird.clue = "A feather as long as your arm, caught on the rocks..."
+        thunderbird.headline = "GIANT"
+        thunderbird.place = "rocky ridges"
 
         return [bigfoot, dogman, thunderbird]
     }

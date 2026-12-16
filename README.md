@@ -55,6 +55,12 @@ Bigfoot, Dogman and Thunderbird.
   fills, the cryptid escapes. Special abilities can push you back or make your
   hands shake.
 - **Ranger station:** step on the door to restock traps and gear.
+- **Making the news:** trap or hunt a cryptid and the front page of *The
+  Timberline Gazette* spins onto the screen ("ELUSIVE DOGMAN CAPTURED!") with a
+  photo, the story, a quote from the witness who told you about it, and your
+  reward, to a victory fanfare.
+- **Music:** a quiet theme while you explore and a tense heartbeat track during
+  encounters. Turn the volume down from the MakeCode system menu.
 
 ## Project layout
 
@@ -62,6 +68,8 @@ Bigfoot, Dogman and Thunderbird.
 |---|---|
 | `main.ts` | Game logic: exploring, witnesses, tracking, encounters, journal |
 | `minigames.ts` | The Spot, Photo, Trap/Hunt and Sneak minigames |
+| `tunes.ts` | Background music: a small step sequencer and the songs |
+| `newspaper.ts` | The newspaper front page shown after a capture |
 | `data.ts` | Cryptids, gear and witnesses. **Placeholder numbers** until the real cryptid CSV is added |
 | `map.ts` | Generated tiles and tilemap. Don't edit by hand |
 | `art.ts` | Generated placeholder sprites |

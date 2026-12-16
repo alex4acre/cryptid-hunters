@@ -10,6 +10,8 @@
         "art.ts",
         "data.ts",
         "minigames.ts",
+        "tunes.ts",
+        "newspaper.ts",
         "main.ts",
         "README.md",
         "assets.json"

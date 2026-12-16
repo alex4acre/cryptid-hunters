@@ -97,6 +97,7 @@ function resumeExplore() {
     hideOverlay()
     controller.moveSprite(player, WALK_SPEED, WALK_SPEED)
     state = ST_EXPLORE
+    Tunes.play(Tunes.EXPLORE)
 }
 
 function sfx(good: boolean) {
@@ -352,6 +353,7 @@ function startEncounter(c: Cryptid) {
     endTrail()
     showOverlay()
     drawEncounter()
+    Tunes.play(Tunes.ENCOUNTER)
     if (first) say("Is that... a " + c.name.toUpperCase() + "?! It hasn't noticed you yet. New Field Journal entry!")
     else say("The " + c.name + " again! Stay calm...")
     state = ST_ENCOUNTER
@@ -496,7 +498,8 @@ function actTrap(): number {
     if (Minigames.timing("TRAP", enc.trap, takeBonus(), 1)) {
         enc.trapped++
         info.changeScoreBy(enc.trapReward)
-        say("GOT IT! The " + enc.name + " is safely trapped. +" + enc.trapReward + " points")
+        say("GOT IT! The " + enc.name + " is safely trapped!")
+        Newspaper.show(enc, false, enc.trapReward, 0)
         return 1
     }
     raiseAlert(20)
@@ -510,7 +513,8 @@ function actHunt(): number {
         enc.hunted++
         info.changeScoreBy(enc.huntReward)
         clout += 2
-        say("A successful hunt! The " + enc.name + " is yours. +" + enc.huntReward + " points, +2 Clout")
+        say("A successful hunt! The " + enc.name + " is yours!")
+        Newspaper.show(enc, true, enc.huntReward, 2)
         return 1
     }
     raiseAlert(30)
@@ -734,5 +738,6 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
 
 // ---------------------------------------------------------------- start
 hideOverlay()
+Tunes.play(Tunes.EXPLORE)
 showText("CRYPTID HUNTERS\n \nThe forests of the Pacific Northwest hide things nobody can explain. Find them, photograph them, trap them.\n \nArrows: move\nA: talk / choose\nB: Field Journal\n \nTalk to people with a ! to hear rumors, then look for tracks in the deep forest, brush and rocky ridges.", DialogLayout.Full)
 resumeExplore()
