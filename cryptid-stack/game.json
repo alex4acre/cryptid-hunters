@@ -1,0 +1,7 @@
+{
+  "name": "Cryptid Stack",
+  "description": "Stack falling cryptids together! Two players share one wide board and one score.",
+  "type": "pygame",
+  "main": "main.py",
+  "image": "cover.png"
+}
