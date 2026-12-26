@@ -1,0 +1,7 @@
+{
+  "name": "Super Kitty",
+  "description": "Make your own hero kitty, follow the sneaky rat, help your friends and win back the rainbow! Everything is read out loud.",
+  "type": "pygame",
+  "main": "main.py",
+  "image": "cover.png"
+}
