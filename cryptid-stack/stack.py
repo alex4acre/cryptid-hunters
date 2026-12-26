@@ -56,8 +56,10 @@ class Stacker:
 
 
 class Game:
-    def __init__(self):
-        self.columns = settings.COLUMNS
+    def __init__(self, compete=False):
+        self.compete = compete      # a board for one player, that speeds up with time
+        self.columns = settings.COMPETE_COLUMNS if compete else settings.COLUMNS
+        self.time = 0.0
         self.grid = [[None] * self.columns for _ in range(ROWS)]    # None or (kind, player)
         self.players = {}
         self.score = self.rows = self.team_rows = 0
@@ -79,7 +81,10 @@ class Game:
     def spawn(self, player):
         kind, player.next = player.next, player.draw()
         size = SHAPES[kind][0]
-        middle = self.columns // 4 if player.number == 0 else self.columns - self.columns // 4
+        if self.compete:
+            middle = self.columns // 2
+        else:
+            middle = self.columns // 4 if player.number == 0 else self.columns - self.columns // 4
         player.piece = Piece(kind, middle - (size + 1) // 2, -1 if kind == "I" else 0)
         player.fall = player.landed = 0.0
         player.resets = 0
@@ -133,12 +138,16 @@ class Game:
 
     def fall_time(self, player):
         time = settings.START_FALL * settings.FASTER ** (self.level - 1)
-        return max(settings.FASTEST_FALL, time * settings.SPEEDS[player.speed][1])
+        fastest = settings.COMPETE_FASTEST_FALL if self.compete else settings.FASTEST_FALL
+        return max(fastest, time * settings.SPEEDS[player.speed][1])
 
     def update(self, dt, b_held=()):
         """Move time on. b_held has the numbers of the players holding B."""
         if self.over:
             return
+        self.time += dt
+        if self.compete:
+            self.reach_level(1 + int(self.time / settings.COMPETE_LEVEL_SECONDS))
         for player in self.players.values():
             if player.number not in b_held:
                 player.b_ready = True
@@ -204,13 +213,16 @@ class Game:
         self.grid = [[None] * self.columns for _ in self.clearing] + kept
         self.clearing = []
         self.version += 1
-        level = 1 + self.rows // settings.ROWS_PER_LEVEL
-        if level > self.level:
-            self.level = level
-            self.events.append(("level", level))
+        if not self.compete:
+            self.reach_level(1 + self.rows // settings.ROWS_PER_LEVEL)
         self.make_room(self.spawn_after)
         if self.spawn_after.number in self.players:
             self.spawn(self.spawn_after)
+
+    def reach_level(self, level):
+        if level > self.level:
+            self.level = level
+            self.events.append(("level", level))
 
     def make_room(self, landed):
         """Blocks can land where the other piece is falling. Lift that piece on top."""

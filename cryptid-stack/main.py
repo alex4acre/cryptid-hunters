@@ -1,4 +1,4 @@
-"""Cryptid Stack: two players, one wide board, one score."""
+"""Cryptid Stack: team up on one wide board, or compete on two."""
 import os
 import random
 from array import array
@@ -13,6 +13,7 @@ from stack import ROWS, SHAPES, Game, Piece
 W, H, CELL = 640, 360, 16
 BOARD_W, BOARD_H = settings.COLUMNS * CELL, ROWS * CELL
 LEFT, TOP = (W - BOARD_W) // 2, 26
+GAP = 24                # between the two boards of Compete
 NIGHT, WELL, LINE = (18, 24, 44), (8, 10, 22), (24, 29, 50)
 WHITE, GREY, GOLD, BLACK = (245, 245, 235), (160, 168, 190), (255, 214, 90), (15, 15, 20)
 PLAYER = [(255, 150, 40), (70, 220, 255)]       # orange and light blue
@@ -40,6 +41,7 @@ small, medium, big = (pygame.font.Font(None, size) for size in (24, 34, 72))
 controls = Controls()
 save_file = Path(os.environ.get("ARCADE_SAVE_DIR", ".")) / "best.txt"
 speeds = [1, 1]         # what each player picked, in settings.SPEEDS
+wins = [0, 0]           # in Compete, until the game is closed
 words = {}
 
 
@@ -135,13 +137,17 @@ def draw_background():
 sounds = make_sounds()
 tiles = {kind: draw_tile(kind) for kind in SHAPES}
 background = draw_background()
-empty_board = pygame.Surface((BOARD_W, BOARD_H)).convert()
-empty_board.fill(WELL)
-for line in range(1, settings.COLUMNS):
-    pygame.draw.line(empty_board, LINE, (line * CELL, 0), (line * CELL, BOARD_H))
-for line in range(1, ROWS):
-    pygame.draw.line(empty_board, LINE, (0, line * CELL), (BOARD_W, line * CELL))
-board = empty_board.copy()
+boards = {}     # the landed blocks of each board, drawn again only when they change
+
+
+def empty_board(columns):
+    picture = pygame.Surface((columns * CELL, BOARD_H)).convert()
+    picture.fill(WELL)
+    for x in range(1, columns):
+        pygame.draw.line(picture, LINE, (x * CELL, 0), (x * CELL, BOARD_H))
+    for y in range(1, ROWS):
+        pygame.draw.line(picture, LINE, (0, y * CELL), (columns * CELL, y * CELL))
+    return picture
 
 
 def play(name):
@@ -184,9 +190,9 @@ def draw_piece(cells, kind, color, left, top):
     outline(cells, color, left, top, 2)
 
 
-def draw_panel(game, number):
+def draw_panel(game, number, x):
     """A player's side of the screen."""
-    x, color = (LEFT // 2, W - LEFT // 2)[number], PLAYER[number]
+    color = PLAYER[number]
     write(f"Player {number + 1}", medium, x, 70, color)
     player = game.players.get(number)
     if not player:
@@ -204,41 +210,62 @@ def draw_panel(game, number):
     write("B: faster", small, x, 322)
 
 
-def draw_game(game, message, best):
-    screen.blit(background, (0, 0))
-    if draw_game.seen != (game, game.version):
-        draw_game.seen = (game, game.version)
-        board.blit(empty_board, (0, 0))
+def draw_board(game, left):
+    """One board with its landed blocks, shadows and falling pieces."""
+    slot = min(game.players, default=0) if game.compete else 0
+    seen, board = boards.get(slot, (None, None))
+    if seen != (game, game.version):
+        board = empty_board(game.columns)
         for y, row in enumerate(game.grid):
             for x, block in enumerate(row):
                 if block:
                     board.blit(tiles[block[0]], (x * CELL, y * CELL))
-    screen.fill(GREY, (LEFT - 3, TOP - 3, BOARD_W + 6, BOARD_H + 6))
-    screen.blit(board, (LEFT, TOP))
-    screen.set_clip((LEFT, TOP, BOARD_W, BOARD_H))
-    if game.clearing:
-        if int(game.clear_left * 14) % 2 == 0:
-            for y in game.clearing:
-                screen.fill(WHITE, (LEFT, TOP + y * CELL, BOARD_W, CELL))
+        boards[slot] = ((game, game.version), board)
+    wide = game.columns * CELL
+    screen.fill(PLAYER[slot] if game.compete else GREY, (left - 3, TOP - 3, wide + 6, BOARD_H + 6))
+    screen.blit(board, (left, TOP))
+    screen.set_clip((left, TOP, wide, BOARD_H))
+    if game.clearing and int(game.clear_left * 14) % 2 == 0:
+        for y in game.clearing:
+            screen.fill(WHITE, (left, TOP + y * CELL, wide, CELL))
     falling = [p for p in game.players.values() if not (game.clearing and p is game.spawn_after)]
     for player in falling:
         shadow = player.piece.cells(0, game.shadow(player.piece))
-        outline(shadow, [c * 6 // 10 for c in PLAYER[player.number]], LEFT, TOP, 2)
+        outline(shadow, [c * 6 // 10 for c in PLAYER[player.number]], left, TOP, 2)
     for player in falling:
-        draw_piece(player.piece.cells(), player.piece.kind, PLAYER[player.number], LEFT, TOP)
+        draw_piece(player.piece.cells(), player.piece.kind, PLAYER[player.number], left, TOP)
     screen.set_clip(None)
-    write(f"Score {game.score}", small, W // 2 - 80, 5, GOLD)
-    write(f"Rows {game.rows}", small, W // 2 + 20, 5)
-    write(f"Level {game.level}", small, W // 2 + 95, 5)
-    write(f"Best {max(best, game.score)}", small, LEFT // 2, 24, GREY)
-    draw_panel(game, 0)
-    draw_panel(game, 1)
+
+
+def draw_games(games, message, best):
+    """The team game has one board, compete has one for each player."""
+    screen.blit(background, (0, 0))
+    game = games[0]
+    if game.compete:
+        wide = game.columns * CELL
+        draw_board(games[0], W // 2 - GAP // 2 - wide)
+        draw_board(games[1], W // 2 + GAP // 2)
+        write(f"Time {clock_text(max(g.time for g in games))}", small, W // 2 - 60, 5, GOLD)
+        write(f"Level {max(g.level for g in games)}", small, W // 2 + 60, 5)
+        side = (W // 2 - GAP // 2 - wide) // 2
+        for number, x in ((0, side), (1, W - side)):
+            draw_panel(games[number], number, x)
+            write(f"Rows {games[number].rows}", small, x, 218)
+    else:
+        draw_board(game, LEFT)
+        write(f"Score {game.score}", small, W // 2 - 80, 5, GOLD)
+        write(f"Rows {game.rows}", small, W // 2 + 20, 5)
+        write(f"Level {game.level}", small, W // 2 + 95, 5)
+        write(f"Best {max(best, game.score)}", small, LEFT // 2, 24, GREY)
+        draw_panel(game, 0, LEFT // 2)
+        draw_panel(game, 1, W - LEFT // 2)
     if message:
         screen.fill(BLACK, (W // 2 - 110, TOP + 54, 220, 36))
         write(message, medium, W // 2, TOP + 60, GOLD)
 
 
-draw_game.seen = None
+def clock_text(seconds):
+    return f"{int(seconds) // 60}:{int(seconds) % 60:02}"
 
 
 def frame():
@@ -249,8 +276,8 @@ def frame():
     return dt
 
 
-def title(best):
-    """Pick speeds and wait for A. Returns who plays, or None to leave."""
+def title(best, compete):
+    """Pick the game and speeds, then wait for A. Returns (who plays, compete), or None to leave."""
     ready = [True, False]
     while not controls.quit:
         frame()
@@ -261,22 +288,30 @@ def title(best):
                     ready[number] = True
                     play("turn")
                 continue
+            if buttons.pressed("up") or buttons.pressed("down"):
+                compete = not compete
+                play("turn")
             step = buttons.pressed("right") - buttons.pressed("left")
             if step:
                 speeds[number] = max(0, min(len(settings.SPEEDS) - 1, speeds[number] + step))
                 play("turn")
-            if buttons.pressed("a"):
-                return [n for n in (0, 1) if ready[n]]
+            if buttons.pressed("a") and (all(ready) or not compete):
+                return [n for n in (0, 1) if ready[n]], compete
             if buttons.pressed("b"):
                 if number == 0:
                     return None
                 ready[1] = False
         screen.blit(background, (0, 0))
-        write("Cryptid Stack", big, W // 2, 34, GOLD)
-        write("Fill whole rows together!", medium, W // 2, 92)
+        write("Cryptid Stack", big, W // 2, 14, GOLD)
         for i, kind in enumerate(SHAPES):
             piece = Piece(kind, 0, 0)
-            draw_piece(piece.cells(), kind, BLACK, 58 + i * 78, 132)
+            draw_piece(piece.cells(), kind, BLACK, 58 + i * 78, 72)
+        for name, picked, x in (("Team up", not compete, 230), ("Compete", compete, 410)):
+            if picked:
+                screen.fill(GOLD, (x - 74, 116, 148, 36))
+            write(name, medium, x, 123, BLACK if picked else GREY)
+        about = "Last one still stacking wins!" if compete else "Fill whole rows together!"
+        write(f"{about}   (Up or down: change)", small, W // 2, 160)
         for number, x in ((0, 170), (1, 470)):
             screen.fill(PLAYER[number], (x - 122, 188, 244, 88))
             screen.fill(WELL, (x - 119, 191, 238, 82))
@@ -286,8 +321,9 @@ def title(best):
                 write("Left or right: speed", small, x, 252, GREY)
             else:
                 write("Press A to join", small, x, 234)
-        write("A: start     B: leave", medium, W // 2, 290)
-        write(f"Best {best}", small, W // 2, 325, GOLD)
+        start = "A: start" if all(ready) or not compete else "Compete needs 2 players"
+        write(f"{start}     B: leave", medium, W // 2, 290)
+        write(f"Team best {best}", small, W // 2, 325, GOLD)
     return None
 
 
@@ -306,78 +342,112 @@ def pause():
     return False
 
 
-def play_round(numbers, best):
-    game = Game()
+class Hands:
+    """Turns one player's buttons into moves."""
+
+    def __init__(self, number):
+        self.number = number
+        self.buttons = controls.players[number]
+        self.direction, self.repeat, self.idle = 0, 0.0, 0.0
+        self.b_blocked = True       # B from the last screen shouldn't do anything
+
+    def play(self, game, dt):
+        """Returns True while B speeds the piece up."""
+        buttons, number = self.buttons, self.number
+        busy = buttons.x or any(buttons.held(b) for b in ("a", "b", "up", "down", "x"))
+        self.idle = 0.0 if busy else self.idle + dt
+        if buttons.pressed("a") and game.rotate(number):
+            play("turn")
+        if buttons.pressed("x") and game.rotate(number, -1):
+            play("turn")
+        if buttons.x != self.direction:
+            self.direction, self.repeat = buttons.x, FIRST_REPEAT
+            if buttons.x:
+                game.move(number, buttons.x)
+        elif buttons.x:
+            self.repeat -= dt
+            while self.repeat <= 0:
+                self.repeat += REPEAT
+                game.move(number, buttons.x)
+        if not buttons.held("b"):
+            self.b_blocked = False
+        return buttons.held("b") and not self.b_blocked
+
+
+def play_round(numbers, compete, best):
+    """Returns the games: one for the team, or one for each player."""
+    games = [Game(True), Game(True)] if compete else [Game()]
     for number in numbers:
-        game.join(number, speeds[number])
-    direction, repeat, idle = [0, 0], [0.0, 0.0], [0.0, 0.0]
-    b_blocked = [True, True]    # A or B from the last screen shouldn't do anything
+        games[number if compete else 0].join(number, speeds[number])
+    hands = [Hands(0), Hands(1)]
     message, message_left = "Go!", 1.0
-    while not controls.quit and not game.over:
-        draw_game(game, message, best)
+    while not controls.quit and not any(game.over for game in games):
+        draw_games(games, message, best)
         dt = frame()
         if controls.pressed("y") and not pause():
             break
         fast = set()
-        for number in (0, 1):
-            buttons = controls.players[number]
+        for hand in hands:
+            number = hand.number
+            game = games[number if compete else 0]
             if number not in game.players:
-                if buttons.pressed("a") and not game.clearing:
+                if hand.buttons.pressed("a") and not game.clearing:
                     game.join(number, speeds[number])
-                    idle[number] = 0.0
+                    hand.idle = 0.0
                 continue
-            busy = buttons.x or any(buttons.held(b) for b in ("a", "b", "up", "down", "x"))
-            idle[number] = 0.0 if busy else idle[number] + dt
-            # Someone who walked away shouldn't bury the one still playing.
-            if idle[number] > SIT_OUT and len(game.players) > 1 and not game.clearing:
-                game.leave(number)
-                continue
-            if buttons.pressed("a") and game.rotate(number):
-                play("turn")
-            if buttons.pressed("x") and game.rotate(number, -1):
-                play("turn")
-            if buttons.x != direction[number]:
-                direction[number], repeat[number] = buttons.x, FIRST_REPEAT
-                if buttons.x:
-                    game.move(number, buttons.x)
-            elif buttons.x:
-                repeat[number] -= dt
-                while repeat[number] <= 0:
-                    repeat[number] += REPEAT
-                    game.move(number, buttons.x)
-            if not buttons.held("b"):
-                b_blocked[number] = False
-            elif not b_blocked[number]:
+            if hand.play(game, dt):
                 fast.add(number)
-        game.update(dt, fast)
+            # Someone who walked away shouldn't bury the one still playing.
+            if hand.idle > SIT_OUT and len(game.players) > 1 and not game.clearing:
+                game.leave(number)
+        for game in games:
+            game.update(dt, fast)
 
         message_left -= dt
         if message_left <= 0:
             message = ""
-        for what, detail in game.events:
-            if what == "rows":
-                count, team = detail
-                play("team" if team else "rows")
-                message = f"{count} ROWS!" if count > 1 else "TEAM ROW!" if team else "ROW!"
-                message_left = 1.0
-            elif what == "level":
-                play("level")
-                message, message_left = f"Level {detail}!", 1.2
-            else:
-                play(what)
-        game.events.clear()
-    return game
+        for game in games:
+            for what, detail in game.events:
+                if what == "rows":
+                    count, team = detail
+                    play("team" if team else "rows")
+                    if not compete:
+                        message = f"{count} ROWS!" if count > 1 else "TEAM ROW!" if team else "ROW!"
+                        message_left = 1.0
+                elif what == "level":
+                    if game is games[0]:
+                        play("level")
+                    if not compete:
+                        message, message_left = f"Level {detail}!", 1.2
+                else:
+                    play(what)
+            game.events.clear()
+    return games
 
 
-def show_end(game, best):
+def show_end(games, best):
     """Returns True to play again."""
-    draw_game(game, "", best)
-    screen.fill(GOLD, (W // 2 - 152, 88, 304, 184))
+    draw_games(games, "", best)
+    game, color = games[0], GOLD
+    if game.compete:
+        if all(g.over for g in games):
+            heading = "It's a tie!"
+        else:
+            winner = 1 if games[0].over else 0
+            wins[winner] += 1
+            heading, color = f"Player {winner + 1} wins!", PLAYER[winner]
+        lines = [f"Time {clock_text(max(g.time for g in games))}",
+                 f"Rows {games[0].rows} - {games[1].rows}",
+                 f"Wins today {wins[0]} - {wins[1]}"]
+    else:
+        heading = "New best!" if game.score > best else "Great stacking!"
+        lines = [f"Score {game.score}", f"Rows {game.rows}", f"Rows filled together {game.team_rows}"]
+    screen.fill(color, (W // 2 - 152, 88, 304, 184))
     screen.fill(BLACK, (W // 2 - 149, 91, 298, 178))
-    write("New best!" if game.score > best else "Great stacking!", medium, W // 2, 104, GOLD)
-    write(f"Score {game.score}", medium, W // 2, 140)
-    write(f"Rows {game.rows}", small, W // 2, 174)
-    write(f"Rows filled together {game.team_rows}", small, W // 2, 196)
+    write(heading, medium, W // 2, 104, color)
+    write(lines[0], medium, W // 2, 140)
+    write(lines[1], small, W // 2, 174)
+    write(lines[2], small, W // 2, 196)
     write("A: play again     B: title", small, W // 2, 238)
     waited = 0.0
     while not controls.quit:
@@ -393,17 +463,19 @@ def show_end(game, best):
 
 def main():
     best = load_best()
-    numbers = title(best)
-    while numbers and not controls.quit:
-        game = play_round(numbers, best)
-        if game.score > best:
-            save_best(game.score)
-        again = show_end(game, best) if game.over else False
-        best = max(best, game.score)
-        if again:
-            numbers = sorted(game.players) or numbers
-        else:
-            numbers = title(best)
+    choice = title(best, False)
+    while choice and not controls.quit:
+        numbers, compete = choice
+        games = play_round(numbers, compete, best)
+        score = 0 if compete else games[0].score
+        if score > best:
+            save_best(score)
+        again = any(game.over for game in games) and show_end(games, best)
+        best = max(best, score)
+        if not again:
+            choice = title(best, compete)
+        elif not compete:
+            choice = sorted(games[0].players) or numbers, compete
 
 
 main()

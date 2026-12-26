@@ -62,6 +62,24 @@ class Rules(unittest.TestCase):
         self.assertGreaterEqual(game.players[0].piece.y, 3)
         self.assertLessEqual(game.players[1].piece.y, 0)
 
+    def test_compete_speeds_up_with_time(self):
+        game = Game(compete=True)
+        game.join(1, 1)
+        self.assertEqual(game.players[1].piece.x, game.columns // 2 - (game.players[1].piece.size + 1) // 2)
+        slow = game.fall_time(game.players[1])
+        game.time = settings.COMPETE_LEVEL_SECONDS
+        game.update(0.01)
+        self.assertEqual(game.level, 2)
+        self.assertLess(game.fall_time(game.players[1]), slow)
+
+    def test_compete_ends_when_nobody_moves(self):
+        game = Game(compete=True)
+        game.join(0, 1)
+        for _ in range(60 * 600):
+            game.update(1 / 60)
+        self.assertTrue(game.over)
+        self.assertLess(game.time, 300)
+
     def test_random_games(self):
         for seed in range(60):
             random.seed(seed)

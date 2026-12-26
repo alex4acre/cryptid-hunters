@@ -1,6 +1,6 @@
 {
   "name": "Cryptid Stack",
-  "description": "Stack falling cryptids together! Two players share one wide board and one score.",
+  "description": "Stack falling cryptids! Team up on one wide board, or compete to last the longest.",
   "type": "pygame",
   "main": "main.py",
   "image": "cover.png"
