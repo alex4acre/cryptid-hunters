@@ -1,0 +1,50 @@
+name|picture|kind|heavy|low|median|high|sales|note|claim|clue|source
+Oak mantel clock|clock_mantel|antique|0|18|55|317|43||Been ticking since Grandpa was a boy!|Porcelain dial and a brass 8-day movement.|antique-oak-case-mantel-shelf-clock-with-porcelain-dial-and-brass-movement-8-day-time-strike
+Gingerbread clock|clock_gingerbread|antique|0|5|90|250|50||All that carving is by hand, you know.|Real carved walnut. Victorian.|antique-victorian-gingerbread-mantel-clock-with-carved-walnut-case
+Crystal regulator clock|clock_crystal|antique|0|57|228|870|72||This came from a very fancy house.|Gilt bronze mounts and an urn on top.|antique-crystal-regulator-mantel-clock-with-rococo-gilt-bronze-mounts-and-ornate-urn-finial
+Cuckoo clock|clock_cuckoo|vintage|0|6|71|1600|46||The bird still works. Mostly.|Black Forest style, with painted birds.|vintage-german-black-forest-style-cuckoo-clock-with-painted-birds-and-leaves
+Wood mantel clock|clock_quartz|lookalike|0|4|23|129|||It's 200 years old, I swear!|Hmm. There's a battery inside.|vintage-quartz-wood-mantel-clock-with-roman-numeral-dial-and-ornate-brass-corners
+Oak grandfather clock|clock_grandfather|vintage|1|55|180|12500|99||It wakes up the whole street.|Three brass weights and a silvered dial.|vintage-oak-longcase-grandfather-clock-with-ornate-silvered-dial-three-brass-weights-and-pendulum-ho
+Remington Remette typewriter|typewriter|vintage|0|12|30|130|16||A famous writer had one just like it!|A plain portable. Lots were made.|remington-remette-portable-typewriter
+Underwood 3-bank typewriter|typewriter|antique|0|11|65|559|111||Only the letter Q sticks.|Three rows of keys: an early portable.|underwood-portable-typewriter-3-bank-black
+Underwood No. 5 typewriter|typewriter_big|antique|0|5|101|500|44||Careful, it weighs a ton!|The big office classic. Very solid.|antique-underwood-no-5-standard-typewriter
+Royal Quiet De Luxe typewriter|typewriter_teal|vintage|0|25|100|850|39||It even has its case.|Complete, with case and accessories.|royal-quiet-de-luxe-portable-typewriter-with-case-and-accessories
+Royal glass-key typewriter|typewriter|antique|0|14|91|5000|205||Look at those little round keys!|Round glass keys. Collectors like those.|antique-royal-portable-typewriter-with-glass-round-keys
+Electric typewriter|typewriter_teal|vintage|0|2|60|200|49||It hums a little tune.|A Smith-Corona Coronet. It has a plug.|smith-corona-coronet-electric-portable-typewriter
+Wagner cast iron skillet|skillet|vintage|0|15|45|170|49||A hundred years of bacon in that pan.|Marked Wagner Ware Sidney -O-, No. 8.|wagner-ware-sidney-o-no-8-cast-iron-skillet-1058
+Aladdin glass oil lamp|lamp_oil|vintage|0|11|68|375|49||No genie. I checked.|Washington Drape glass, with its chimney.|aladdin-washington-drape-clear-glass-kerosene-oil-lamp-with-chimney
+Tiffany-style lamp|lamp_stained|lookalike|0|10|44|760|||It's a real Tiffany! Worth a fortune!|No Tiffany mark. It's only the style.|tiffany-style-stained-glass-lilytulip-accent-lamp-with-bronze-tone-metal-base
+Roseville Pine Cone vase|vase_blue|vintage|0|35|126|700|108||My aunt kept umbrellas in it.|Roseville Pine Cone in blue. A good one!|roseville-pottery-pine-cone-blue-two-handled-vase
+Roseville cookie jar|cookie_jar|vintage|0|35|70|162|15||Sorry about the crumbs.|Roseville Clematis pattern, with lid.|roseville-pottery-clematis-cookie-jar-in-browngreen-glaze
+Blue cut-out vase|vase_china|lookalike|0|9|24|1245|48||Straight from the emperor's palace!|Holes all around and no old mark.|blue-white-porcelain-reticulated-floral-vase-8-inch
+Tall "Ming" vase|vase_ming|lookalike|0|10|37|2475|172||Genuine Ming! Make me rich!|The base is too clean to be Ming.|chinese-blue-and-white-porcelain-yenyen-vase-with-landscape-scene
+Brass bell candlesticks|candlesticks|vintage|0|15|61|233|13||Ghosts not included.|Heavy brass, with wide drip trays.|pair-of-vintage-brass-bell-candlesticks-with-wide-drip-trays
+Turned brass candlesticks|candlesticks|vintage|0|10|35|450|97||They were on the mantel for ages.|Solid brass, but very common.|pair-of-vintage-solid-brass-turned-candlesticks-with-faceted-knop-and-square-stepped-bases
+Black and brass candlesticks|candlesticks_black|lookalike|0|12|38|162|||From an ancient temple!|Neoclassical style. Style only.|set-of-3-neoclassical-style-brass-and-black-enamel-candlesticks-graduated
+Weighted sterling candlestick|candlestick_silver|antique|0|27|76|599|40||It's a bit black. Is that bad?|Marked STERLING under the tarnish!|weighted-sterling-silver-candlestick-holder-single-tarnished-sterling-weighted-or-925
+Five-piece silver tea service|tea_set|vintage|0|11.35|87.39|375.77|22||We only used it for the queen.|Silver plate, complete with a big tray.|vintage-silverplate-5-piece-tea-coffee-service-with-oval-gallery-tray
+Silver coffee service|tea_set|lookalike|0|12|34|589|76||Solid silver, every bit of it!|It's silver plate. Copper shows through.|vintage-silver-plate-coffee-service-set-with-tray-4-piece-coffee-pot-creamer-covered-sugar-serving-t
+Brass coffee set|tea_set_brass|lookalike|0|9|30|4250|170||Dug up from a pirate ship!|The bottom says MADE IN INDIA.|vintage-brass-coffeetea-service-pieces-with-floral-finials-and-footed-bases-made-in-india
+Pewter teapot|teapot_pewter|vintage|0|7.95|27.97|1425|259||Paul Revere drank from this!|Wooden handle, and nobody famous.|vintage-pewter-teapot-with-wooden-handle
+Kodak Brownie cameras|camera_box|vintage|0|6|20|900|253||Say cheese!|Brownies. Millions were made.|vintage-camera-lot-kodak-brownie-imperial-flash-red-box-camera-with-cassette-player
+Leica-type camera|camera|vintage|0|50|139|1950|28||It's a real Leica. Probably.|Leica III type, but no sure mark.|vintage-barnack-style-35mm-rangefinder-camera-with-collapsible-lens-leica-iii-type-body
+Suitcase record player|record_player|vintage|0|7|35|500|43||It only knows one song.|It needs a new needle.|vintage-portable-suitcase-record-player-turntable
+Old-time music center|radio|lookalike|0|24.99|39.95|43|5||My great-grandma danced to this!|Great-grandma had a CD player?|detrola-km837-vintage-style-4-in-1-music-center-record-player-cd-cassette-amfm-radio
+Rotary wall phone|phone_wall|vintage|0|15|50|240|172||Kids, this was a telephone.|Western Electric model 554.|western-electric-model-554-rotary-dial-wall-telephone-ivorybeige
+Rotary cradle phone|phone|antique|0|20|85|300|88||It has not rung since 1950.|Western Electric 202, with a round base.|western-electric-model-202-cradle-rotary-desk-telephone-with-round-base
+Cartoon lunch box|lunch_box|vintage|0|5|30|180|100||I traded my sandwich for this.|Metal, from the 1980s.|strawberry-shortcake-do-your-berry-best-metal-tin-lunch-box
+Elephant jack-in-the-box|jack_box|vintage|0|12|22|50|18||It jumps out at night.|Tin litho. The music still plays.|vintage-tin-litho-elephant-chef-musical-jack-in-the-box
+Tin toy tea set|toy_tea|vintage|0|5|20|65|87||Teddy says it's worth a million.|Tin litho, still in its gift box.|childrens-tin-litho-toy-tea-dinner-plate-set-in-gift-box
+Tin flying boat toy|tin_boat|vintage|0|16|65|760|64||Vroom! Oh. Sorry.|Friction motor, and it has the box!|vintage-tin-litho-friction-small-flying-boat-space-toy-5-with-original-box-made-in-china
+Little rocking horse|rocking_horse|vintage|0|6|27|806|169||His name is Kevin.|Small East German toy, blue saddle.|vintage-miniature-wooden-rocking-horse-toy-east-german-ddr-white-with-blue-saddle
+Bisque doll|doll|antique|0|13|47|695|62||She blinks when you look away.|Stamped GERMANY on the back.|antique-bisque-kewpie-style-doll-with-blue-hair-bow-jointed-arms-germany-only-germany-is-stamped
+Porcelain teddy figurine|figurine|lookalike|0|4|16|350|36||Extremely rare! One of a kind!|Gift shop figurine. There are piles.|precious-moments-porcelain-figurine-girl-feeding-teddy-bear-in-highchair
+Stoneware canning jar|crock|antique|0|5|55|650|49||Pickles. It was always pickles.|Salt glaze with a cobalt stencil.|antique-salt-glazed-stoneware-canning-jar-with-cobalt-blue-stenciled-decoration
+Depression glass|glass_pink|antique|0|12|18.74|29.99|2294|middle half of sales|It's pink! Pink is worth more, right?|Real, but there's a lot of it around.|blog:depression-glass-sold-prices-2026-what-2-294-single-pieces-went-for
+Walnut chest of drawers|dresser|antique|1|45|299|3295|76||There may be a sock in there.|Carved Eastlake walnut, 1880s.|antique-victorian-eastlake-solid-walnut-carved-chest-of-drawers-1880s
+Mahogany dresser|dresser_red|antique|1|20|322|2495|39||Every drawer opens! Almost.|Mahogany, with curved cabriole legs.|antique-mahogany-low-dresser-chest-with-cabriole-legs-two-over-one-drawer
+Walnut highboy|highboy|antique|1|85|675|3235|15||You need a ladder for the socks.|Figured walnut veneer, about 1920s.|antique-tall-chest-of-drawers-highboy-with-figured-walnut-veneer-circa-1920s
+Upright Victrola|victrola|antique|1|35|88|875|36||Just crank it and dance!|Real Victor Victrola, with its crank.|antique-victor-victrola-upright-console-phonograph-cabinet-with-crank
+Mahogany Victrola|victrola|antique|1|33|75|400|21||It's louder than my kids.|Mahogany cabinet, cabriole legs.|antique-victor-victrola-upright-phonograph-in-mahogany-cabinet-with-cabriole-legs
+Dome-top steamer trunk|trunk|antique|1|8|150|1295|51||It crossed the ocean. Twice.|Embossed tin and oak slats. Victorian.|antique-victorian-dome-top-steamer-trunk-with-embossed-tin-oak-slats-36
+Spinet piano|piano|vintage|1|1|25|2750|49||Pianos are worth thousands!|Everybody is giving pianos away.|vintage-spinet-upright-piano-with-bench

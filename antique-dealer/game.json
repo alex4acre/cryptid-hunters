@@ -1,0 +1,7 @@
+{
+  "name": "Going, Going, Gone Antiques",
+  "description": "Run an antique shop: make offers, spot the fakes, then load the truck and deliver.",
+  "type": "pygame",
+  "main": "main.py",
+  "image": "cover.png"
+}
